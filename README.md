@@ -72,6 +72,12 @@ top_img: /img/xxx.jpg   # 可选, 文章页顶部大图
 | `npx hexo generate` | 生成静态文件到 `public/` |
 | `npx hexo clean` | 清除缓存与静态文件 |
 
+## 手机 App
+
+`source/chitori-tarstar/` 同时提供手机 App 形态（底部导航、全屏面板、日记详情页）。
+
+Android App 工程已拆分到单独的私有仓库 `ChitostarApp`，不在此公开仓库中。App 使用私有 OTA 热更新，日常页面改动不需要重新发 APK。
+
 ## 自定义配置
 
 - **站点信息**(标题/作者/语言):`_config.yml`
