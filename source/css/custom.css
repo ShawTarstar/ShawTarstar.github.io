@@ -12,3 +12,9 @@
   0%, 100% { border-color: #fff; }
   50% { border-color: transparent; }
 }
+
+/* 侧边栏作者简介：换用衬线字体，与 "Tarstar" 的 Righteous 字体区分 */
+#aside-content .card-info .author-info-description {
+  font-family: 'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', 'STSong', 'SimSun', serif;
+  letter-spacing: 0.5px;
+}

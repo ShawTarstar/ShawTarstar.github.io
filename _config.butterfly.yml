@@ -62,6 +62,11 @@ side:
   enable: true
   position: right
 
+aside:
+  card_announcement:
+    enable: true
+    content: 自用。在读superposition相关论文
+
 # 页脚
 footer:
   owner:
