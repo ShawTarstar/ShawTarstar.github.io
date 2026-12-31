@@ -1,0 +1,1777 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-lang="bilingual" data-scale="0">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="《Sparse Autoencoders Find Highly Interpretable Features in Language Models》交互式双语讲解：逐节翻译、重点拆解、6 个可视化演示与论文原图。">
+  <meta name="theme-color" content="#12241f">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="稀疏自编码器找到高度可解释的特征 · 论文交互讲解">
+  <meta property="og:description" content="《Sparse Autoencoders Find Highly Interpretable Features in Language Models》交互式双语讲解：逐节翻译、公式拆解、6 个交互演示与论文原图。">
+  <title>稀疏自编码器找到高度可解释的特征 · 论文交互讲解</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/css/styles.css">
+  <script>document.documentElement.classList.add('js');</script>
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到正文</a>
+  <noscript><div class="noscript-banner">交互演示、自测与术语搜索需要启用 JavaScript；双语正文与论文原图无需脚本即可阅读。</div></noscript>
+
+  <div class="reading-line" aria-hidden="true"><span id="topProgress"></span></div>
+
+  <!-- ============ SIDEBAR ============ -->
+  <aside class="sidebar" id="sidebar" aria-label="章节导航">
+    <div class="sidebar-top">
+      <a href="#overview" class="brand" aria-label="回到论文速览">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 40 40" fill="none">
+            <rect width="40" height="40" rx="11" fill="#f3eee3" fill-opacity=".08"/>
+            <path d="M8 13h8l4.5 7h6M8 20h7M8 27h8l4.5-7" stroke="#f3eee3" stroke-width="1.8" stroke-linecap="round"/>
+            <rect x="27" y="9" width="6" height="6" rx="1.6" fill="#e2633f"/>
+            <rect x="27" y="17" width="6" height="6" rx="1.6" fill="#e2633f"/>
+            <rect x="27" y="25" width="6" height="6" rx="1.6" fill="#f3eee3" opacity=".28"/>
+          </svg>
+        </span>
+        <span class="brand-text">
+          <strong>SAE 论文拆解</strong>
+          <small>PAPER EXPLAINED</small>
+        </span>
+      </a>
+      <p class="side-paper">Sparse Autoencoders Find Highly Interpretable Features in Language Models</p>
+      <p class="side-venue">arXiv:2309.08600v3 · 2023</p>
+    </div>
+
+    <nav class="side-nav" aria-label="页内目录">
+      <a class="nav-link is-active" href="#overview"><span class="nav-num">00</span><span class="nav-label">论文速览</span></a>
+      <a class="nav-link" href="#problem"><span class="nav-num">01</span><span class="nav-label">多义神经元与叠加</span></a>
+      <a class="nav-link" href="#method"><span class="nav-num">02</span><span class="nav-label">稀疏自编码器方法</span></a>
+      <a class="nav-link" href="#interpretability"><span class="nav-num">03</span><span class="nav-label">可解释性评测</span></a>
+      <a class="nav-link" href="#ioi"><span class="nav-num">04</span><span class="nav-label">IOI 因果定位</span></a>
+      <a class="nav-link" href="#cases"><span class="nav-num">05</span><span class="nav-label">案例研究</span></a>
+      <a class="nav-link" href="#discussion"><span class="nav-num">06</span><span class="nav-label">讨论与局限</span></a>
+      <a class="nav-link" href="#appendix"><span class="nav-num">07</span><span class="nav-label">附录与稳健性</span></a>
+      <a class="nav-link" href="#quiz"><span class="nav-num">08</span><span class="nav-label">自测与术语</span></a>
+    </nav>
+
+    <div class="sidebar-foot">
+      <div class="side-progress">
+        <div class="side-progress-row"><span>阅读进度</span><span id="sidePct">0%</span></div>
+        <div class="side-progress-track"><i id="sideBar"></i></div>
+      </div>
+      <div class="side-links">
+        <a href="assets/paper.pdf" target="_blank" rel="noopener">原文 PDF <span aria-hidden="true">↗</span></a>
+        <a href="https://github.com/HoagyC/sparse_coding" target="_blank" rel="noopener">论文代码 <span aria-hidden="true">↗</span></a>
+      </div>
+    </div>
+  </aside>
+  <div class="sidebar-backdrop" id="sidebarBackdrop" hidden></div>
+
+  <!-- ============ PAGE ============ -->
+  <div class="page">
+    <header class="topbar">
+      <button class="menu-btn" id="menuBtn" aria-label="打开章节导航" aria-expanded="false" aria-controls="sidebar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg>
+      </button>
+      <div class="topbar-title">
+        <span class="topbar-dot" aria-hidden="true"></span>
+        <span id="topSectionLabel">00 · 论文速览</span>
+      </div>
+      <div class="topbar-tools">
+        <div class="lang-switch" role="group" aria-label="译文显示方式">
+          <button type="button" data-lang-set="bilingual" class="is-active" aria-pressed="true" title="中文与英文原文对照">对照</button>
+          <button type="button" data-lang-set="zh" aria-pressed="false" title="只看中文翻译">中译</button>
+          <button type="button" data-lang-set="en" aria-pressed="false" title="只看英文原文（讲解仍保留中文）">原文</button>
+        </div>
+        <div class="size-switch" role="group" aria-label="正文字号">
+          <button type="button" id="fontMinus" aria-label="减小正文字号" title="减小正文字号">A−</button>
+          <button type="button" id="fontPlus" aria-label="增大正文字号" title="增大正文字号">A+</button>
+        </div>
+      </div>
+    </header>
+
+    <main id="main">
+
+      <!-- ============================================================
+           00 · OVERVIEW / HERO
+      ============================================================ -->
+      <section id="overview" class="section hero-section" data-nav="overview" data-label="00 · 论文速览">
+        <div class="container">
+          <div class="hero-card reveal is-visible">
+            <div class="hero-copy">
+              <p class="eyebrow"><span class="eyebrow-dot"></span>PAPER EXPLAINED · 论文交互讲解</p>
+              <h1>
+                <span class="h1-top">稀疏自编码器</span>
+                <span class="h1-mid">找到语言模型里</span>
+                <span class="h1-em">高度可解释的特征<svg class="scribble" viewBox="0 0 320 18" preserveAspectRatio="none" aria-hidden="true"><path d="M4 12 C 62 3, 128 4, 186 9 S 278 15, 316 7" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/></svg></span>
+              </h1>
+              <p class="hero-en" lang="en">Sparse Autoencoders Find Highly Interpretable Features in Language Models</p>
+              <p class="hero-authors">Hoagy Cunningham<sup>*</sup>, Aidan Ewart<sup>*</sup>, Logan Riggs<sup>*</sup>, Robert Huben, Lee Sharkey</p>
+              <p class="hero-affil">EleutherAI · MATS · Bristol AI Safety Centre · Apollo Research</p>
+              <p class="hero-pub"><span>arXiv:2309.08600v3</span><span>cs.LG</span><span>4 Oct 2023</span><span><sup>*</sup> 共同一作</span></p>
+              <p class="hero-lede">不改模型、不用标签，只训练一个小型自编码器：把语言模型内部的激活向量拆成<strong>稀疏的特征组合</strong>，就能让“一个神经元管好多事”的黑箱变得可读、可干预。</p>
+              <div class="hero-actions">
+                <a class="btn btn-primary" href="#problem">开始系统阅读
+                  <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h11M11 5l5 5-5 5"/></svg>
+                </a>
+                <a class="btn btn-ghost" href="#demo-map">直接玩交互演示</a>
+              </div>
+              <p class="hero-meta"><span>约 30–45 分钟</span><span>6 个交互演示</span><span>双语对照</span><span>论文原图可放大</span></p>
+            </div>
+
+            <div class="hero-art" aria-label="稀疏自编码器概念示意">
+              <div class="art-tag">概念示意 · 非论文原图</div>
+              <svg class="hero-svg" viewBox="0 0 560 400" role="img" aria-label="输入激活向量经过编码器得到稀疏特征，再由解码器重构；16 个字典槽位中只有 3 个特征激活。">
+                <defs>
+                  <linearGradient id="artBar" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0" stop-color="#63c2b3"/><stop offset="1" stop-color="#2a9d8f"/>
+                  </linearGradient>
+                  <linearGradient id="artCard" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0" stop-color="#ffffff" stop-opacity=".085"/><stop offset="1" stop-color="#ffffff" stop-opacity=".035"/>
+                  </linearGradient>
+                  <filter id="artGlow" x="-80%" y="-80%" width="260%" height="260%">
+                    <feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+                  </filter>
+                </defs>
+
+                <!-- faint guide lines -->
+                <g stroke="#f3eee3" stroke-opacity=".07" stroke-width="1">
+                  <path d="M18 50H330M18 238H330M352 50V236"/>
+                </g>
+
+                <!-- labels -->
+                <g class="art-label">
+                  <text x="18" y="34">x · 残差激活</text>
+                  <text x="158" y="34">c · 稀疏特征</text>
+                  <text x="250" y="34">x̂ · 重构</text>
+                  <text x="360" y="34">READOUT · 读数</text>
+                </g>
+
+                <!-- input bars -->
+                <g>
+                  <rect x="18" y="61" width="88" height="9" rx="2" fill="#fff" fill-opacity=".06"/><rect x="18" y="61" width="72" height="9" rx="2" fill="url(#artBar)"/>
+                  <rect x="18" y="77" width="88" height="9" rx="2" fill="#fff" fill-opacity=".06"/><rect x="18" y="77" width="26" height="9" rx="2" fill="url(#artBar)" opacity=".7"/>
+                  <rect x="18" y="93" width="88" height="9" rx="2" fill="#fff" fill-opacity=".06"/><rect x="18" y="93" width="58" height="9" rx="2" fill="url(#artBar)"/>
+                  <rect x="18" y="109" width="88" height="9" rx="2" fill="#fff" fill-opacity=".06"/><rect x="18" y="109" width="20" height="9" rx="2" fill="url(#artBar)" opacity=".65"/>
+                  <rect x="18" y="125" width="88" height="9" rx="2" fill="#fff" fill-opacity=".06"/><rect x="18" y="125" width="82" height="9" rx="2" fill="url(#artBar)"/>
+                  <rect x="18" y="141" width="88" height="9" rx="2" fill="#fff" fill-opacity=".06"/><rect x="18" y="141" width="34" height="9" rx="2" fill="url(#artBar)" opacity=".78"/>
+                  <rect x="18" y="157" width="88" height="9" rx="2" fill="#fff" fill-opacity=".06"/><rect x="18" y="157" width="24" height="9" rx="2" fill="url(#artBar)" opacity=".7"/>
+                  <rect x="18" y="173" width="88" height="9" rx="2" fill="#fff" fill-opacity=".06"/><rect x="18" y="173" width="64" height="9" rx="2" fill="url(#artBar)"/>
+                  <rect x="18" y="189" width="88" height="9" rx="2" fill="#fff" fill-opacity=".06"/><rect x="18" y="189" width="22" height="9" rx="2" fill="url(#artBar)" opacity=".65"/>
+                  <rect x="18" y="205" width="88" height="9" rx="2" fill="#fff" fill-opacity=".06"/><rect x="18" y="205" width="44" height="9" rx="2" fill="url(#artBar)" opacity=".85"/>
+                </g>
+
+                <!-- encoder fan-in -->
+                <g class="art-line">
+                  <path d="M110 65.5 C130 65.5 138 78 158 78"/>
+                  <path d="M110 81.5 C130 81.5 138 98 158 98"/>
+                  <path d="M110 97.5 C130 97.5 138 118 158 118"/>
+                  <path d="M110 113.5 C130 113.5 138 138 158 138"/>
+                  <path d="M110 129.5 C130 129.5 138 158 158 158"/>
+                  <path d="M110 145.5 C130 145.5 138 178 158 178"/>
+                  <path d="M110 161.5 C130 161.5 138 198 158 198"/>
+                  <path d="M110 177.5 C130 177.5 138 78 158 78"/>
+                  <path d="M110 193.5 C130 193.5 138 118 158 118"/>
+                  <path d="M110 209.5 C130 209.5 138 158 158 158"/>
+                </g>
+                <g class="art-pill"><rect x="118" y="155" width="26" height="22" rx="11"/><text x="131" y="170">M</text></g>
+
+                <!-- hidden cells 8 x 2 -->
+                <g class="art-cells">
+                  <rect x="162" y="60" width="16" height="16" rx="4"/><rect x="186" y="60" width="16" height="16" rx="4"/>
+                  <rect x="162" y="80" width="16" height="16" rx="4" class="is-lit art-pulse"/><rect x="186" y="80" width="16" height="16" rx="4"/>
+                  <rect x="162" y="100" width="16" height="16" rx="4"/><rect x="186" y="100" width="16" height="16" rx="4"/>
+                  <rect x="162" y="120" width="16" height="16" rx="4"/><rect x="186" y="120" width="16" height="16" rx="4" class="is-lit art-pulse art-delay-1"/>
+                  <rect x="162" y="140" width="16" height="16" rx="4"/><rect x="186" y="140" width="16" height="16" rx="4"/>
+                  <rect x="162" y="160" width="16" height="16" rx="4" class="is-lit art-pulse art-delay-2"/><rect x="186" y="160" width="16" height="16" rx="4"/>
+                  <rect x="162" y="180" width="16" height="16" rx="4"/><rect x="186" y="180" width="16" height="16" rx="4"/>
+                  <rect x="162" y="200" width="16" height="16" rx="4"/><rect x="186" y="200" width="16" height="16" rx="4"/>
+                </g>
+
+                <!-- decoder fan-out -->
+                <g class="art-line art-line-warm">
+                  <path d="M208 88 C226 88 232 65.5 250 65.5"/>
+                  <path d="M208 128 C226 128 232 97.5 250 97.5"/>
+                  <path d="M208 168 C226 168 232 129.5 250 129.5"/>
+                  <path d="M208 88 C226 88 232 161.5 250 161.5"/>
+                  <path d="M208 128 C226 128 232 193.5 250 193.5"/>
+                  <path d="M208 168 C226 168 232 81.5 250 81.5"/>
+                  <path d="M208 168 C226 168 232 113.5 250 113.5"/>
+                  <path d="M208 88 C226 88 232 145.5 250 145.5"/>
+                  <path d="M208 128 C226 128 232 177.5 250 177.5"/>
+                  <path d="M208 168 C226 168 232 209.5 250 209.5"/>
+                </g>
+                <g class="art-pill art-pill-warm"><rect x="216" y="155" width="26" height="22" rx="11"/><text x="229" y="170">Mᵀ</text></g>
+
+                <!-- output bars -->
+                <g>
+                  <rect x="250" y="61" width="86" height="9" rx="2" fill="#fff" fill-opacity=".06"/><rect x="250" y="61" width="72" height="9" rx="2" fill="#e9c46a" opacity=".86"/>
+                  <rect x="250" y="77" width="86" height="9" rx="2" fill="#fff" fill-opacity=".06"/><rect x="250" y="77" width="26" height="9" rx="2" fill="#e9c46a" opacity=".6"/>
+                  <rect x="250" y="93" width="86" height="9" rx="2" fill="#fff" fill-opacity=".06"/><rect x="250" y="93" width="58" height="9" rx="2" fill="#e9c46a" opacity=".86"/>
+                  <rect x="250" y="109" width="86" height="9" rx="2" fill="#fff" fill-opacity=".06"/><rect x="250" y="109" width="20" height="9" rx="2" fill="#e9c46a" opacity=".55"/>
+                  <rect x="250" y="125" width="86" height="9" rx="2" fill="#fff" fill-opacity=".06"/><rect x="250" y="125" width="78" height="9" rx="2" fill="#e9c46a"/><rect x="328" y="125" width="4" height="9" rx="1.5" fill="#e2633f"/>
+                  <rect x="250" y="141" width="86" height="9" rx="2" fill="#fff" fill-opacity=".06"/><rect x="250" y="141" width="34" height="9" rx="2" fill="#e9c46a" opacity=".76"/>
+                  <rect x="250" y="157" width="86" height="9" rx="2" fill="#fff" fill-opacity=".06"/><rect x="250" y="157" width="24" height="9" rx="2" fill="#e9c46a" opacity=".6"/>
+                  <rect x="250" y="173" width="86" height="9" rx="2" fill="#fff" fill-opacity=".06"/><rect x="250" y="173" width="60" height="9" rx="2" fill="#e9c46a" opacity=".82"/><rect x="310" y="173" width="3" height="9" rx="1.5" fill="#e2633f"/>
+                  <rect x="250" y="189" width="86" height="9" rx="2" fill="#fff" fill-opacity=".06"/><rect x="250" y="189" width="22" height="9" rx="2" fill="#e9c46a" opacity=".55"/>
+                  <rect x="250" y="205" width="86" height="9" rx="2" fill="#fff" fill-opacity=".06"/><rect x="250" y="205" width="44" height="9" rx="2" fill="#e9c46a" opacity=".76"/>
+                </g>
+
+                <!-- readout panel -->
+                <g>
+                  <rect x="358" y="54" width="188" height="180" rx="16" fill="url(#artCard)" stroke="#f3eee3" stroke-opacity=".16"/>
+                  <text x="376" y="82" class="art-small">非零特征数 ‖c‖₀</text>
+                  <text x="376" y="124" class="art-big">3</text>
+                  <text x="406" y="124" class="art-mid">/ 16 槽位</text>
+                  <line x1="376" y1="142" x2="528" y2="142" stroke="#f3eee3" stroke-opacity=".14"/>
+                  <text x="376" y="166" class="art-small">重构相似度</text>
+                  <text x="528" y="166" class="art-small art-right">约 92%</text>
+                  <rect x="376" y="176" width="152" height="6" rx="3" fill="#fff" fill-opacity=".1"/>
+                  <rect x="376" y="176" width="140" height="6" rx="3" fill="#e9c46a"/>
+                  <rect x="376" y="198" width="62" height="22" rx="11" fill="#e2633f" fill-opacity=".18" stroke="#e2633f" stroke-opacity=".5"/>
+                  <text x="407" y="213" class="art-chip">R = 2 · α = 0.00086</text>
+                </g>
+
+                <!-- feature cards -->
+                <g>
+                  <rect x="18" y="256" width="166" height="90" rx="14" fill="url(#artCard)" stroke="#f3eee3" stroke-opacity=".16"/>
+                  <text x="32" y="278" class="art-card-kicker">激活特征 01 · #556</text>
+                  <text x="32" y="304" class="art-card-title">撇号 / 缩写语境</text>
+                  <text x="32" y="324" class="art-card-sub">所有格与缩写中的 ’</text>
+                  <text x="166" y="313" class="art-glyph" text-anchor="end">’</text>
+
+                  <rect x="196" y="256" width="166" height="90" rx="14" fill="url(#artCard)" stroke="#f3eee3" stroke-opacity=".16"/>
+                  <text x="210" y="278" class="art-card-kicker">激活特征 02</text>
+                  <text x="210" y="304" class="art-card-title">代码中的 if</text>
+                  <text x="210" y="324" class="art-card-sub">编程条件分支语境</text>
+                  <text x="348" y="313" class="art-glyph art-glyph-sm" text-anchor="end">if</text>
+
+                  <rect x="374" y="256" width="172" height="90" rx="14" fill="url(#artCard)" stroke="#f3eee3" stroke-opacity=".16"/>
+                  <text x="388" y="278" class="art-card-kicker">激活特征 03</text>
+                  <text x="388" y="304" class="art-card-title">右括号预测</text>
+                  <text x="388" y="324" class="art-card-sub">括号内文本之后</text>
+                  <text x="532" y="313" class="art-glyph" text-anchor="end">)</text>
+                </g>
+
+                <text x="280" y="382" text-anchor="middle" class="art-formula">L(x) = ‖x − x̂‖₂²  +  α‖c‖₁</text>
+              </svg>
+            </div>
+          </div>
+
+          <!-- Abstract -->
+          <div class="overview-abstract reveal">
+            <div class="abstract-head">
+              <span class="section-tag">ABSTRACT</span>
+              <h2>论文摘要</h2>
+              <p>先读这一段，抓住全文的因果链：<strong>多义性 → 叠加假说 → 稀疏自编码器 → 三项证据</strong>。</p>
+            </div>
+            <div class="translation-pair abstract-pair">
+              <div class="lang lang-zh" lang="zh-CN">
+                <p>阻碍我们更深入理解神经网络内部机制的障碍之一是多义性（polysemanticity）：神经元似乎会在多个语义上截然不同的语境中激活。多义性使我们无法为神经网络内部在做什么找到简洁、人类可理解的解释。关于多义性成因的一种假说是叠加（superposition）：神经网络通过把特征分配给激活空间中一个超完备的方向集合（而不是单个神经元），来表示比神经元数量更多的特征。</p>
+                <p>本文尝试识别这些方向：我们用稀疏自编码器重构语言模型的内部激活。这些自编码器学到的特征集合激活稀疏，并且比替代方法识别出的方向更可解释、更单义（monosemantic）；这里的可解释性由自动化方法度量。此外，我们表明，借助学到的特征集合，我们能够在间接宾语识别（Indirect Object Identification, IOI）任务上，以比以往分解更精细的粒度，定位对反事实行为负有因果责任的特征。</p>
+                <p>这项工作表明，用一种可扩展、无监督的方法解决语言模型中的叠加问题是可能的。我们的方法可为未来的机制可解释性研究奠定基础，我们希望这将促进模型更大的透明性和可引导性。</p>
+              </div>
+              <div class="lang lang-en" lang="en">
+                <p>One of the roadblocks to a better understanding of neural networks’ internals is polysemanticity, where neurons appear to activate in multiple, semantically distinct contexts. Polysemanticity prevents us from identifying concise, human-understandable explanations for what neural networks are doing internally. One hypothesised cause of polysemanticity is superposition, where neural networks represent more features than they have neurons by assigning features to an overcomplete set of directions in activation space, rather than to individual neurons.</p>
+                <p>Here, we attempt to identify those directions, using sparse autoencoders to reconstruct the internal activations of a language model. These autoencoders learn sets of sparsely activating features that are more interpretable and monosemantic than directions identified by alternative approaches, where interpretability is measured by automated methods. Moreover, we show that with our learned set of features, we can pinpoint the features that are causally responsible for counterfactual behaviour on the indirect object identification task (Wang et al., 2022) to a finer degree than previous decompositions.</p>
+                <p>This work indicates that it is possible to resolve superposition in language models using a scalable, unsupervised method. Our method may serve as a foundation for future mechanistic interpretability work, which we hope will enable greater model transparency and steerability.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Contributions -->
+          <div class="contrib-grid">
+            <article class="contrib-card reveal">
+              <div class="contrib-top"><span class="contrib-idx">01</span><span class="contrib-tag">方法 · METHOD</span></div>
+              <h3>把叠加“拆”成字典</h3>
+              <p>在语言模型的残差流激活上训练一个绑定权重的稀疏自编码器。隐层维度 <span class="inline-math">d<sub>hid</sub> = R·d<sub>in</sub></span> 可以比原维度更宽，但 <span class="inline-math">ℓ₁</span> 惩罚让每次重构只动用少数几个特征。</p>
+              <a class="text-link" href="#method">看它怎么工作 <span aria-hidden="true">→</span></a>
+            </article>
+            <article class="contrib-card reveal">
+              <div class="contrib-top"><span class="contrib-idx">02</span><span class="contrib-tag">评测 · EVIDENCE</span></div>
+              <h3>可解释性可以被规模化打分</h3>
+              <p>让 GPT-4 根据高激活文本写出特征解释，再让 GPT-3.5 用这段解释去预测其他文本上的激活。预测与真实激活的相关性越高，说明这个特征越“好懂”。</p>
+              <a class="text-link" href="#interpretability">看评分结果 <span aria-hidden="true">→</span></a>
+            </article>
+            <article class="contrib-card reveal">
+              <div class="contrib-top"><span class="contrib-idx">03</span><span class="contrib-tag">因果 · CAUSALITY</span></div>
+              <h3>从“看得懂”走到“找得到”</h3>
+              <p>在 IOI 任务上用激活修补检验特征：稀疏字典只需更少的修补就能把原句行为推向反事实目标。案例研究进一步拆解了撇号特征与右括号因果回路。</p>
+              <a class="text-link" href="#ioi">做一次修补实验 <span aria-hidden="true">→</span></a>
+            </article>
+          </div>
+
+          <!-- Key numbers -->
+          <div class="stats-strip reveal" aria-label="论文关键数字">
+            <div class="stat-item">
+              <div class="stat-value">512<span class="stat-arrow">→</span>1024</div>
+              <div class="stat-label">残差流维度 d<sub>in</sub></div>
+              <div class="stat-note">Pythia-70M / Pythia-410M</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-value">R = 2<span class="stat-slash">/</span>4</div>
+              <div class="stat-label">字典扩容倍数</div>
+              <div class="stat-note">图 2 可解释性用 2×；图 3 IOI 用 4×</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-value">50,000<span class="stat-times">×</span>64</div>
+              <div class="stat-label">自动解释扫描规模</div>
+              <div class="stat-note">OpenWebText 片段 × 每个片段的 token 数</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-value">25<span class="stat-arrow">→</span>40</div>
+              <div class="stat-label">Pile 困惑度（越低越好）</div>
+              <div class="stat-note">Pythia-70M 第 2 层残差流换成 SAE 重构后</div>
+            </div>
+          </div>
+
+          <!-- Demo map -->
+          <div class="demo-map reveal" id="demo-map">
+            <div class="demo-map-head">
+              <div>
+                <span class="section-tag">HANDS-ON · 交互演示</span>
+                <h3>不想先读长文？从这 6 个演示开始</h3>
+              </div>
+              <p>每个演示都标明“教学示意”或“论文实测”。示意演示用于建立直觉，数值不是论文实验数据；实测结论以论文原图为准。</p>
+            </div>
+            <div class="demo-grid">
+              <a class="demo-card" href="#superposition-lab"><span class="demo-num">01</span><span class="demo-body"><strong>叠加实验室</strong><small>3 个特征挤进 2 维，神经元读数会怎样混在一起？</small></span><span class="demo-arrow" aria-hidden="true">↘</span></a>
+              <a class="demo-card" href="#sae-workbench"><span class="demo-num">02</span><span class="demo-body"><strong>SAE 工作台</strong><small>拖动 α 与 R，看稀疏性、字典容量和重构误差如何拉扯。</small></span><span class="demo-arrow" aria-hidden="true">↘</span></a>
+              <a class="demo-card" href="#autointerp-lab"><span class="demo-num">03</span><span class="demo-body"><strong>自动解释流水线</strong><small>一个 0.55 的“可解释性得分”到底是怎么算出来的？</small></span><span class="demo-arrow" aria-hidden="true">↘</span></a>
+              <a class="demo-card" href="#ioi-lab"><span class="demo-num">04</span><span class="demo-body"><strong>IOI 修补台</strong><small>逐组写入反事实特征，把模型的答案从 Bob 推向 Vanessa。</small></span><span class="demo-arrow" aria-hidden="true">↘</span></a>
+              <a class="demo-card" href="#apostrophe-lab"><span class="demo-num">05</span><span class="demo-body"><strong>撇号特征实验</strong><small>什么会点亮特征 556？消融它，为什么“s”的 logit 掉最多？</small></span><span class="demo-arrow" aria-hidden="true">↘</span></a>
+              <a class="demo-card" href="#circuit-lab"><span class="demo-num">06</span><span class="demo-body"><strong>右括号因果回路</strong><small>点开跨层特征节点，看“预测右括号”是怎样被一步步汇聚出来的。</small></span><span class="demo-arrow" aria-hidden="true">↘</span></a>
+            </div>
+          </div>
+
+          <div class="reading-tip reveal">
+            <span class="reading-tip-mark">怎么读</span>
+            <p><strong>第一遍</strong>：按 01 → 06 顺序阅读每节的中译与“讲解”，顺手玩演示。<strong>第二遍</strong>：切到“对照”读英文原文，点开论文原图核对证据。<strong>最后</strong>：用 07 附录的稳健性检查和 08 自测检验自己是否真的读懂。</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================
+           01 · PROBLEM
+      ============================================================ -->
+      <section id="problem" class="section" data-nav="problem" data-label="01 · 多义神经元与叠加">
+        <div class="container">
+          <header class="section-head reveal">
+            <div class="sec-meta"><span class="sec-num">01</span><span class="sec-kicker">THE PROBLEM · 问题意识</span></div>
+            <h2>一个神经元，<br><span class="accent">为什么装着好几个概念？</span></h2>
+            <p class="sec-dek">机制可解释性想把神经网络拆成能单独分析的“特征”。可当我们把单个神经元当成基本单元时，常常会发现它同时响应好几种毫不相干的东西——这就是多义性。</p>
+          </header>
+
+          <div class="prose">
+            <div class="translation-pair reveal">
+              <div class="lang lang-zh" lang="zh-CN">
+                <p>人工智能的进步催生了能力很强的系统，但它们做决定的原因我们并不理解。这引发了担忧：无法信任的 AI 系统正被广泛部署到经济和生活中，带来许多新的风险（Hendrycks et al., 2023），包括未来 AI 可能为了达成不良目标而欺骗人类（Ngo et al., 2022）。机制可解释性（mechanistic interpretability）试图通过理解神经网络如何计算出输出来缓解这些风险，使我们能够逆向工程其内部过程的一部分，并有针对性地修改它们（Cammarata et al., 2021; Wang et al., 2022; Elhage et al., 2021）。</p>
+                <p>要逆向工程一个神经网络，就需要把它拆成更小的、能够被单独分析的单元，也就是“特征”（features）。把单个神经元当作这种单元已经取得了一些成功（Olah et al., 2020; Bills et al., 2023），但一个关键挑战是：神经元常常是多义的（polysemantic）——会对好几种互不相关的特征产生激活。而且，对某些类型的网络激活（例如 Transformer 的残差流），我们几乎没有理由期待特征会刚好和神经元基对齐（Elhage et al., 2023）。</p>
+              </div>
+              <div class="lang lang-en" lang="en">
+                <p>Advances in artificial intelligence (AI) have resulted in the development of highly capable AI systems that make decisions for reasons we do not understand. This has caused concern that AI systems that we cannot trust are being widely deployed in the economy and in our lives, introducing a number of novel risks (Hendrycks et al., 2023), including potential future risks that AIs might deceive humans in order to accomplish undesirable goals (Ngo et al., 2022). Mechanistic interpretability seeks to mitigate such risks through understanding how neural networks calculate their outputs, allowing us to reverse engineer parts of their internal processes and make targeted changes to them (Cammarata et al., 2021; Wang et al., 2022; Elhage et al., 2021).</p>
+                <p>To reverse engineer a neural network, it is necessary to break it down into smaller units (features) that can be analysed in isolation. Using individual neurons as these units has had some success (Olah et al., 2020; Bills et al., 2023), but a key challenge has been that neurons are often polysemantic, activating for several unrelated types of feature (Olah et al., 2020). Also, for some types of network activations, such as the residual stream of a transformer, there is little reason to expect features to align with the neuron basis (Elhage et al., 2023).</p>
+              </div>
+            </div>
+
+            <div class="translation-pair reveal">
+              <div class="lang lang-zh" lang="zh-CN">
+                <p>Elhage 等人（2022b）考察了多义性为什么会出现，并提出它可能源于模型学到的不同特征数量超过了该层的维度数。他们称这一现象为<strong>叠加</strong>（superposition）。由于一个向量空间里正交向量的个数不可能超过它的维数，这意味着网络会学到一个“超完备”（overcomplete）的、由非正交特征组成的基。</p>
+                <p>特征必须足够稀疏地激活，叠加才可能出现；否则，非正交特征之间的干扰会抵消叠加带来的任何性能收益。这提示我们：也许可以通过寻找激活空间中的一组方向来恢复网络的特征，使得每个激活向量都能由这些方向的稀疏线性组合重构出来。这等价于著名的<strong>稀疏字典学习</strong>问题（Olshausen &amp; Field, 1997）。</p>
+              </div>
+              <div class="lang lang-en" lang="en">
+                <p>Elhage et al. (2022b) investigate why polysemanticity might arise and hypothesise that it may result from models learning more distinct features than there are dimensions in the layer. They call this phenomenon superposition. Since a vector space can only have as many orthogonal vectors as it has dimensions, this means the network would learn an overcomplete basis of non-orthogonal features.</p>
+                <p>Features must be sufficiently sparsely activating for superposition to arise because, without high sparsity, interference between non-orthogonal features prevents any performance gain from superposition. This suggests that we may be able to recover the network’s features by finding a set of directions in activation space such that each activation vector can be reconstructed from a sparse linear combinations of these directions. This is equivalent to the well-known problem of sparse dictionary learning (Olshausen &amp; Field, 1997).</p>
+              </div>
+            </div>
+
+            <div class="note note-explain reveal">
+              <div class="note-title"><span class="stamp">讲解</span><span>先打个比方：2 个旋钮，怎么混进 3 路音源？</span></div>
+              <div class="note-body">
+                <p>把激活空间想成一个只有 <strong>2 个旋钮</strong>的调音台，却要表示 <strong>3 路音源</strong>（比如“日期”“代码 if”“右括号”）。3 路音源可以分别指向平面上的 3 个斜方向——它们不可能两两垂直，但没关系：只要任意时刻<strong>只开一路</strong>（稀疏激活），两个旋钮的读数就能唯一确定是哪一路。</p>
+                <p>这时如果你只盯着某一个旋钮，会发现它在“日期”时动、在“代码 if”时也动，看起来就像个多义神经元。真正干净的单位不是旋钮，而是那 3 个斜方向——也就是我们要找的<strong>特征方向</strong>。</p>
+              </div>
+            </div>
+
+            <div class="concept-strip reveal">
+              <div class="concept-item"><span class="concept-no">A</span><strong>特征比维度多</strong><p>正交方向不够用，只能启用非正交方向——这叫超完备。</p></div>
+              <div class="concept-item"><span class="concept-no">B</span><strong>稀疏让叠加划算</strong><p>大多数特征在大多数时候沉默，偶尔“撞车”的干扰才可承受。</p></div>
+              <div class="concept-item"><span class="concept-no">C</span><strong>该找方向，不是找神经元</strong><p>把激活写成少量特征方向之和，就是稀疏字典学习。</p></div>
+            </div>
+          </div>
+
+          <!-- INTERACTIVE 01 · SUPERPOSITION LAB -->
+          <div class="lab reveal" id="superposition-lab">
+            <div class="lab-head">
+              <div>
+                <span class="lab-kicker">INTERACTIVE 01 · 叠加实验室</span>
+                <h3>3 个特征挤进 2 维：神经元读数是怎么“混”起来的？</h3>
+              </div>
+              <span class="badge badge-demo">教学示意 · 非论文实测</span>
+            </div>
+            <div class="lab-body sup-grid">
+              <div class="sup-visual">
+                <svg id="supSvg" viewBox="0 0 560 420" role="img" aria-label="二维坐标系中有三个非正交的特征方向，点击右侧按钮可点亮特征并观察合成的残差向量在两个神经元坐标轴上的投影。"></svg>
+                <div class="sup-legend">
+                  <span><i class="lg-dot lg-date"></i>f₁ 日期 / 时间</span>
+                  <span><i class="lg-dot lg-code"></i>f₂ 代码 if</span>
+                  <span><i class="lg-dot lg-paren"></i>f₃ 右括号 )</span>
+                  <span><i class="lg-line"></i>虚线：特征方向</span>
+                  <span><i class="lg-arrow"></i>粗箭头：合成向量 r</span>
+                </div>
+              </div>
+              <div class="sup-panel">
+                <div class="panel-label">点亮特征（可多选，系数都取 1）</div>
+                <div class="feature-toggles" id="supToggles">
+                  <button type="button" class="feature-toggle ft-date" data-feat="date" aria-pressed="false"><span class="ft-swatch"></span><span class="ft-name">日期 / 时间</span><span class="ft-id">f₁</span></button>
+                  <button type="button" class="feature-toggle ft-code is-active" data-feat="code" aria-pressed="true"><span class="ft-swatch"></span><span class="ft-name">代码 if</span><span class="ft-id">f₂</span></button>
+                  <button type="button" class="feature-toggle ft-paren" data-feat="paren" aria-pressed="false"><span class="ft-swatch"></span><span class="ft-name">右括号 )</span><span class="ft-id">f₃</span></button>
+                </div>
+
+                <div class="panel-label">两个“神经元坐标”的读数 <span class="panel-hint">= 合成向量在坐标轴上的投影</span></div>
+                <div class="neuron-readout">
+                  <div class="neuron-row">
+                    <span class="neuron-name">神经元 #1 <small>x₁</small></span>
+                    <div class="signed-track"><i class="zero-mark"></i><b class="signed-bar bar-x" id="supBarX"></b></div>
+                    <span class="neuron-val" id="supValX">0.55</span>
+                  </div>
+                  <div class="neuron-row">
+                    <span class="neuron-name">神经元 #2 <small>x₂</small></span>
+                    <div class="signed-track"><i class="zero-mark"></i><b class="signed-bar bar-y" id="supBarY"></b></div>
+                    <span class="neuron-val" id="supValY">0.83</span>
+                  </div>
+                </div>
+
+                <div class="sparse-code-row">
+                  <span>稀疏特征码 c</span>
+                  <div class="code-chips" id="supCodeChips">
+                    <span class="code-chip ft-date" data-chip="date">f₁ = 0</span>
+                    <span class="code-chip ft-code is-on" data-chip="code">f₂ = 1</span>
+                    <span class="code-chip ft-paren" data-chip="paren">f₃ = 0</span>
+                  </div>
+                </div>
+
+                <div class="insight-box" id="supInsight" aria-live="polite"></div>
+                <div class="lab-actions">
+                  <button type="button" class="btn-mini" id="supReset">重置为只点亮“代码 if”</button>
+                  <span class="mini-note">特征方向与读数均为示意</span>
+                </div>
+              </div>
+            </div>
+            <div class="lab-foot"><strong>怎么玩：</strong>先只点亮一个特征，注意两个神经元坐标都非零；再同时点亮两三个，观察同一个“神经元读数”如何随组合变化。你会看到：稀疏码里只有几格亮着，神经元坐标却是混合读数。</div>
+          </div>
+
+          <div class="takeaway reveal">
+            <span class="takeaway-mark">本节要点</span>
+            <p>多义性不是“神经元太笨”，而可能是<strong>维度不够、特征稀疏</strong>时的合理压缩策略。要拆开它，就不该继续用神经元当原子，而要在激活空间里寻找一组<strong>稀疏使用、可以超完备</strong>的方向。</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================
+           02 · METHOD
+      ============================================================ -->
+      <section id="method" class="section" data-nav="method" data-label="02 · 稀疏自编码器方法">
+        <div class="container">
+          <header class="section-head reveal">
+            <div class="sec-meta"><span class="sec-num">02</span><span class="sec-kicker">THE METHOD · 核心方法</span></div>
+            <h2>把特征从叠加里“拆”出来：<br><span class="accent">稀疏自编码器</span></h2>
+            <p class="sec-dek">如果激活 x 是少量未知特征 g 的稀疏线性组合，那我们能不能反过来学一组字典方向 f，使得每个 g 都能被某个 f 近似？这就是本文的全部方法起点。</p>
+          </header>
+
+          <div class="prose">
+            <div class="translation-pair reveal">
+              <div class="lang lang-zh" lang="zh-CN">
+                <p>为了把网络特征从叠加中取出来，我们采用稀疏字典学习（sparse dictionary learning）的技术（Olshausen &amp; Field, 1997; Lee et al., 2006）。假设给定的一组向量 <span class="inline-math">{x<sub>i</sub>}<sup>n<sub>vec</sub></sup><sub>i=1</sub> ⊂ ℝ<sup>d</sup></span> 中的每一个，都由未知向量 <span class="inline-math">{g<sub>j</sub>}<sup>n<sub>gt</sub></sup><sub>j=1</sub> ⊂ ℝ<sup>d</sup></span> 的稀疏线性组合构成，即 <span class="inline-math">x<sub>i</sub> = Σ<sub>j</sub> a<sub>i,j</sub> g<sub>j</sub></span>，其中 <span class="inline-math">a<sub>i</sub></span> 是稀疏向量。在本文中，数据向量 <span class="inline-math">{x<sub>i</sub>}</span> 是语言模型的内部激活（例如 Pythia-70M，Biderman et al., 2023），而 <span class="inline-math">{g<sub>j</sub>}</span> 是未知的、真实的网络特征。</p>
+                <p>我们希望学到一组向量字典，称为<strong>字典特征</strong>（dictionary features）<span class="inline-math">{f<sub>k</sub>}<sup>n<sub>feat</sub></sup><sub>k=1</sub> ⊂ ℝ<sup>d</sup></span>，使得对任意一个网络特征 <span class="inline-math">g<sub>j</sub></span>，都存在某个字典特征 <span class="inline-math">f<sub>k</sub></span> 满足 <span class="inline-math">g<sub>j</sub> ≈ f<sub>k</sub></span>。</p>
+              </div>
+              <div class="lang lang-en" lang="en">
+                <p>To take network features out of superposition, we employ techniques from sparse dictionary learning (Olshausen &amp; Field, 1997; Lee et al., 2006). Suppose that each of a given set of vectors {x<sub>i</sub>}<sup>n<sub>vec</sub></sup><sub>i=1</sub> ⊂ ℝ<sup>d</sup> is composed of a sparse linear combination of unknown vectors {g<sub>j</sub>}<sup>n<sub>gt</sub></sup><sub>j=1</sub> ⊂ ℝ<sup>d</sup>, i.e. x<sub>i</sub> = Σ<sub>j</sub> a<sub>i,j</sub>g<sub>j</sub> where a<sub>i</sub> is a sparse vector. In our case, the data vectors {x<sub>i</sub>} are internal activations of a language model, such as Pythia-70M (Biderman et al., 2023), and {g<sub>j</sub>} are unknown, ground truth network features.</p>
+                <p>We would like learn a dictionary of vectors, called dictionary features, {f<sub>k</sub>}<sup>n<sub>feat</sub></sup><sub>k=1</sub> ⊂ ℝ<sup>d</sup> where for any network feature g<sub>j</sub> there exists a dictionary feature f<sub>k</sub> such that g<sub>j</sub> ≈ f<sub>k</sub>.</p>
+              </div>
+            </div>
+
+            <div class="translation-pair reveal">
+              <div class="lang lang-zh" lang="zh-CN">
+                <p>为了学习这个字典，我们训练一个自编码器，并在其隐层激活上施加稀疏惩罚项。这个自编码器只有一个大小为 <span class="inline-math">d<sub>hid</sub> = R·d<sub>in</sub></span> 的隐层，其中 <span class="inline-math">d<sub>in</sub></span> 是语言模型内部激活向量的维度，<span class="inline-math">R</span> 是控制“特征字典大小 / 模型维度”比例的超参数。隐层使用 ReLU 激活函数（Fukushima, 1975）。我们还使用了<strong>绑定权重</strong>（tied weights）：编码器与解码器的权重矩阵互为转置。</p>
+              </div>
+              <div class="lang lang-en" lang="en">
+                <p>To learn the dictionary, we train an autoencoder with a sparsity penalty term on its hidden activations. The autoencoder is a neural network with a single hidden layer of size d<sub>hid</sub> = R d<sub>in</sub>, where d<sub>in</sub> is the dimension of the language model internal activation vectors, and R is a hyperparameter that controls the ratio of the feature dictionary size to the model dimension. We use the ReLU activation function in the hidden layer (Fukushima, 1975). We also use tied weights for our neural network, meaning the weight matrices of the encoder and decoder are transposes of each other.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- formula cards -->
+          <div class="formula-grid reveal">
+            <article class="formula-card">
+              <div class="formula-top"><span class="formula-badge">1 · 编码 ENCODE</span><span class="formula-name">把激活压成稀疏码</span></div>
+              <div class="formula-main">c = ReLU(Mx + b)</div>
+              <p class="formula-desc">M 的每一行是一个字典特征方向 f<sub>i</sub>。先用 Mx + b 给每个特征打分，再由 ReLU 把负值截成 0——只有“过了阈值”的特征才会进入稀疏码 c。</p>
+            </article>
+            <article class="formula-card">
+              <div class="formula-top"><span class="formula-badge">2 · 解码 DECODE</span><span class="formula-name">用少数特征重构原向量</span></div>
+              <div class="formula-main">x̂ = M<sup>T</sup>c = <span class="sum">Σ</span><sub>i</sub> c<sub>i</sub> f<sub>i</sub></div>
+              <p class="formula-desc">绑定权重意味着解码直接复用 M 的行，把它们当作列来用。x̂ 是激活的 reconstruction；c 里只有少数非零项时，x̂ 就是少数几个特征方向的加权和。</p>
+            </article>
+            <article class="formula-card formula-card-wide">
+              <div class="formula-top"><span class="formula-badge">3 · 目标 OBJECTIVE</span><span class="formula-name">一边像原向量，一边少用特征</span></div>
+              <div class="formula-main loss-formula">
+                <span class="loss-part loss-recon">L(x) = <span class="underbrace"><span class="ub-math">‖x − x̂‖<sub>2</sub><sup>2</sup></span><small>重构损失<em>Reconstruction loss</em></small></span></span>
+                <span class="loss-plus">+</span>
+                <span class="loss-part loss-sparse"><span class="underbrace"><span class="ub-math">α‖c‖<sub>1</sub></span><small>稀疏损失<em>Sparsity loss</em></small></span></span>
+              </div>
+              <p class="formula-desc">第一项要求重构得准；第二项按激活强度收费：c 中非零项越多、越大，代价越高。α 就是“税率”——α 越大，模型越舍不得激活特征。</p>
+            </article>
+          </div>
+
+          <div class="prose">
+            <div class="translation-pair reveal">
+              <div class="lang lang-zh" lang="zh-CN">
+                <p>我们的参数矩阵 <span class="inline-math">M</span> 就是特征字典，由 <span class="inline-math">d<sub>hid</sub></span> 行字典特征 <span class="inline-math">f<sub>i</sub></span> 构成；输出 <span class="inline-math">x̂</span> 意在重构原始向量 <span class="inline-math">x</span>，隐层 <span class="inline-math">c</span> 则是重构时使用的系数。自编码器通过最小化上面的损失函数来训练，其中 <span class="inline-math">α</span> 是控制重构稀疏程度的超参数。对 <span class="inline-math">c</span> 的 <span class="inline-math">ℓ<sub>1</sub></span> 损失项鼓励重构成为字典特征的稀疏线性组合。已有实证（Sharkey et al., 2023）与理论（Wright &amp; Ma, 2022）工作表明，带 <span class="inline-math">ℓ<sub>1</sub></span> 惩罚的重构能够恢复生成数据的真实特征。更多训练细节见附录 B。</p>
+              </div>
+              <div class="lang lang-en" lang="en">
+                <p>Our parameter matrix M is our feature dictionary, consisting of d<sub>hid</sub> rows of dictionary features f<sub>i</sub>. The output x̂ is meant to be a reconstruction of the original vector x, and the hidden layer c consists of the coefficients we use in our reconstruction of x. Our autoencoder is trained to minimise the loss function above, where α is a hyperparameter controlling the sparsity of the reconstruction. The ℓ<sub>1</sub> loss term on c encourages our reconstruction to be a sparse linear combination of the dictionary features. It can be shown empirically (Sharkey et al., 2023) and theoretically (Wright &amp; Ma, 2022) that reconstruction with an ℓ<sub>1</sub> penalty can recover the ground-truth features that generated the data. For the further details of our training process, see Appendix B.</p>
+              </div>
+            </div>
+
+            <div class="note note-explain reveal">
+              <div class="note-title"><span class="stamp">讲解</span><span>把损失函数想成一场“有预算的压缩”</span></div>
+              <div class="note-body">
+                <ul class="note-list">
+                  <li><strong>为什么用 ℓ₁ 而不是 ℓ₀？</strong>ℓ₀ 直接数非零项个数，但不可导、难优化；ℓ₁ 是它最紧的凸松弛，会把弱特征一路压到 0。</li>
+                  <li><strong>为什么特征要按行归一化？</strong>如果不管，模型可以把某个 f<sub>i</sub> 放大 100 倍、同时把对应系数 c<sub>i</sub> 缩小 100 倍，ℓ₁ 惩罚就失效了。归一化堵住了这条“作弊”路径。</li>
+                  <li><strong>为什么绑定权重？</strong>作者给出三个理由：① 我们期待“检测特征的方向”和“定义特征的方向”相同或高度相似；② 省一半显存；③ 消除“该把编码方向还是解码方向当作特征”的歧义。论文也承认，在 MLP 激活上绑定权重会带来一定性能损失。</li>
+                  <li><strong>为什么偏置 b 让特征“半开半关”？</strong>ReLU 前的偏置在实践中通常为负，所以一个 SAE 特征只在越过某个超平面之后才激活，而不是像 PCA 主成分那样对整个半空间都有响应（见附录 G）。</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <!-- INTERACTIVE 02 · SAE WORKBENCH -->
+          <div class="lab reveal" id="sae-workbench">
+            <div class="lab-head">
+              <div>
+                <span class="lab-kicker">INTERACTIVE 02 · SAE 工作台</span>
+                <h3>调一调 α 与 R：稀疏、重构、字典容量怎么互相拉扯？</h3>
+              </div>
+              <span class="badge badge-demo">教学示意 · 非论文实测</span>
+            </div>
+            <div class="lab-body sae-grid">
+              <div class="sae-controls">
+                <div class="control-block">
+                  <div class="control-label">输入激活样本 x</div>
+                  <div class="sample-buttons" id="saeSamples" role="group" aria-label="选择输入激活样本">
+                    <button type="button" data-sample="apostrophe" class="is-active" aria-pressed="true">撇号 '</button>
+                    <button type="button" data-sample="code" aria-pressed="false">代码 if</button>
+                    <button type="button" data-sample="paren" aria-pressed="false">左括号 (</button>
+                    <button type="button" data-sample="mixed" aria-pressed="false">混合激活</button>
+                  </div>
+                  <p class="sample-desc" id="saeSampleDesc">「it's / let's」中撇号所在位置的激活。</p>
+                </div>
+
+                <div class="control-block">
+                  <div class="control-label"><span>稀疏权重 α</span><output id="saeAlphaOut" for="saeAlpha">0.00086</output></div>
+                  <input type="range" id="saeAlpha" min="0" max="0.004" step="0.00001" value="0.00086" aria-label="稀疏权重 alpha">
+                  <div class="range-ends"><span>0 · 不稀疏</span><span>0.004 · 强稀疏</span></div>
+                  <div class="preset-row" id="saeAlphaPresets">
+                    <button type="button" data-alpha="0">α = 0</button>
+                    <button type="button" data-alpha="0.00086" class="is-active">α = 0.00086</button>
+                    <button type="button" data-alpha="0.0025">α = 0.0025</button>
+                  </div>
+                </div>
+
+                <div class="control-block">
+                  <div class="control-label"><span>字典扩容倍数 R</span><output id="saeROut">2×</output></div>
+                  <div class="segmented" id="saeR" role="group" aria-label="字典扩容倍数 R">
+                    <button type="button" data-r="1" aria-pressed="false">1×</button>
+                    <button type="button" data-r="2" class="is-active" aria-pressed="true">2×</button>
+                    <button type="button" data-r="4" aria-pressed="false">4×</button>
+                  </div>
+                  <p class="control-hint" id="saeRHint">16 个字典槽位；论文图 2 使用 R = 2。</p>
+                </div>
+
+                <div class="mini-formula">
+                  <span>c = ReLU(Mx + b)</span>
+                  <span>x̂ = M<sup>T</sup>c</span>
+                </div>
+              </div>
+
+              <div class="sae-stage">
+                <div class="stage-top">
+                  <span>字典特征激活 c</span>
+                  <span class="stage-hint">亮色 = 激活；格内数字 = 系数 c<sub>i</sub></span>
+                </div>
+                <div class="sae-grid-cells" id="saeCells" aria-live="polite"></div>
+                <div class="sae-active-list" id="saeActiveList"></div>
+                <div class="sae-metrics">
+                  <div class="metric"><span class="metric-label">活跃特征</span><div><strong id="saeActive">0</strong><small id="saeActiveOf">/ 16</small></div></div>
+                  <div class="metric"><span class="metric-label">‖c‖₁ 稀疏代价</span><div><strong id="saeL1">0.00</strong></div></div>
+                  <div class="metric metric-wide">
+                    <span class="metric-label">未解释方差 <span>‖x − x̂‖² / ‖x‖²（越低越好）</span></span>
+                    <div class="err-row"><div class="err-track"><i id="saeErrBar"></i></div><strong id="saeErr">0%</strong></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="lab-foot"><strong>怎么玩：</strong>先保持 α = 0.00086，只切换 R：字典不够宽时，有些特征根本没有槽位可放，误差会上升。再把 α 拉到 0，所有弱特征都混进稀疏码；把 α 拉高，编码变干净，但重构误差迅速变大。<strong>稀疏与保真没有免费午餐。</strong>（本演示用“软阈值”模拟稀疏惩罚，非真实 SAE 训练。）</div>
+          </div>
+
+          <!-- Original Figure 1 -->
+          <div class="figure-block reveal">
+            <figure class="paper-figure">
+              <button type="button" class="figure-zoom" data-lightbox="assets/figures/fig1-overview.png" data-kicker="PAPER FIGURE · 图 1" data-title="论文图 1：方法总览" data-caption="图 1：方法总览。(a) 从语言模型采样内部激活，可以是残差流、MLP 子层或注意力头子层；(b) 用这些激活训练一个稀疏自编码器，其权重构成特征字典；(c) 用 OpenAI 自动可解释性分数等技术解释得到的特征。" data-source="Cunningham et al. (2023), Figure 1. 原图版权归原作者所有。">
+                <img src="assets/figures/fig1-overview.png" alt="论文图 1：从语言模型采样激活，训练稀疏自编码器，再解释特征字典的三步流程图。" loading="lazy">
+                <span class="zoom-hint"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="9" cy="9" r="5.2"/><path d="M13 13l4 4M9 6.8v4.4M6.8 9h4.4"/></svg>点击放大</span>
+              </button>
+              <figcaption><span class="fig-label">论文原图 · 图 1</span>方法总览：<strong>(a)</strong> 从语言模型采样内部激活（残差流、MLP 子层或注意力头子层）；<strong>(b)</strong> 用这些激活训练一个稀疏自编码器，其权重构成特征字典；<strong>(c)</strong> 用自动可解释性分数等技术解释学到的特征。</figcaption>
+            </figure>
+            <div class="figure-notes">
+              <div class="figure-note"><span class="fn-no">a</span><strong>只取激活，不改原模型</strong><p>把 Pile 文本喂给冻结的语言模型，缓存某一层的激活向量作为训练数据。方法不需要任务标签。</p></div>
+              <div class="figure-note"><span class="fn-no">b</span><strong>稀疏自编码器只是“临时显微镜”</strong><p>编码矩阵 M 的行就是字典特征；解码复用 M<sup>T</sup>。训练完后，原语言模型保持不动。</p></div>
+              <div class="figure-note"><span class="fn-no">c</span><strong>得到的是“候选特征”</strong><p>字典只有可解释还不够，后文用自动评分、IOI 修补和单特征案例来检验它们是否真的有用。</p></div>
+            </div>
+          </div>
+
+          <!-- Training recipe -->
+          <div class="table-card reveal">
+            <div class="table-card-head">
+              <div><span class="section-tag">RECIPE · 训练配方</span><h3>不同实验用了不同设置，别把它们混在一起</h3></div>
+              <p>下表把散落在正文与附录 B 的关键配置集中到一起。最常被引用的是图 2 的 <span class="inline-math">R = 2, α = 0.00086</span>，以及图 3 的 <span class="inline-math">R = 4</span>、多种 α 的对比。</p>
+            </div>
+            <div class="table-scroll">
+              <table class="data-table recipe-table">
+                <thead><tr><th>项目</th><th>设置</th><th>说明</th></tr></thead>
+                <tbody>
+                  <tr><td>数据</td><td>The Pile 上的内部激活</td><td>附录 B：5–50M 个激活向量，训练 1–3 个 epoch；优化器 Adam，学习率 1e-3；单张 A40 上通常 1 小时内完成一次训练。</td></tr>
+                  <tr><td>模型</td><td>Pythia-70M / Pythia-410M</td><td>残差流维度分别为 512 与 1024；层数分别为 6 层与 24 层。</td></tr>
+                  <tr><td>可解释性主实验（图 2）</td><td>R = 2，α = 0.00086，10 epochs</td><td>150 个特征 / 方法，带 95% 置信区间；在残差流的第 0–5 层比较（Pythia-70M）。</td></tr>
+                  <tr><td>IOI 因果实验（图 3）</td><td>R = 4；α = 1e-3 / 3e-4 / 1e-4；另设 α = 0 对照</td><td>Pythia-410M 第 11 层残差流；Pile 前 10,000 条（约 7M 个激活）；50 个 IOI 数据点用于 ACDC 排序。</td></tr>
+                  <tr><td>MLP 附录（C.3）</td><td>α = 3.2e-4，R = 1，非绑定权重</td><td>MLP 字典出现较多“死特征”；使用不同的编码 / 解码矩阵能保留更多特征。</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="takeaway reveal">
+            <span class="takeaway-mark">本节要点</span>
+            <p>SAE 做的事情可以浓缩成一句话：<strong>学一个比原维度更宽的字典，让每个激活向量都能被少数几个字典方向重构。</strong>“更宽”（R &gt; 1）给特征留出槽位，“稀疏惩罚”逼模型只挑最关键的几个槽位。</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================
+           03 · INTERPRETABILITY
+      ============================================================ -->
+      <section id="interpretability" class="section" data-nav="interpretability" data-label="03 · 可解释性评测">
+        <div class="container">
+          <header class="section-head reveal">
+            <div class="sec-meta"><span class="sec-num">03</span><span class="sec-kicker">EVIDENCE I · 自动可解释性</span></div>
+            <h2>这些特征，<br><span class="accent">真的比神经元更好懂吗？</span></h2>
+            <p class="sec-dek">“看起来更稀疏”还不够。作者需要一个能扩展到成千上万个特征、又不靠人工逐条打分的指标。他们采用了 OpenAI 的自动可解释性协议：让模型写解释，再让模型用解释去预测激活。</p>
+          </header>
+
+          <div class="prose">
+            <div class="translation-pair reveal">
+              <div class="lang lang-zh" lang="zh-CN">
+                <p>学到了一组字典特征之后，我们想知道这些特征是否表现出更少的多义性，因而更可解释。为了以可扩展的方式做到这一点，我们需要一个度量字典特征可解释程度的指标。我们采用 Bills 等人（2023）提出的自动化方法，因为它可以很好地扩展到度量自编码器学到的数千个字典特征。</p>
+                <p>概括来说，自动可解释性（autointerpretability）流程会取一些该字典特征会激活的文本样本，让一个语言模型为这个特征写一段人类可读的解释；然后提示该语言模型用这段描述去预测该特征在其他文本样本上的激活。模型预测的激活与真实激活之间的相关性，就是这个特征的可解释性得分。更多细节见附录 A 与 Bills 等人（2023）。</p>
+              </div>
+              <div class="lang lang-en" lang="en">
+                <p>Having learned a set of dictionary features, we want to understand whether our learned features display reduced polysemanticity, and are therefore more interpretable. To do this in a scalable manner, we require a metric to measure how interpretable a dictionary feature is. We use the automated approach introduced in Bills et al. (2023) because it scales well to measuring interpretability on the thousands of dictionary features our autoencoders learn.</p>
+                <p>In summary, the autointerpretability procedure takes samples of text where the dictionary feature activates, asks a language model to write a human-readable interpretation of the dictionary feature, and then prompts the language model to use this description to predict the dictionary feature’s activation on other samples of text. The correlation between the model’s predicted activations and the actual activations is that feature’s interpretability score. See Appendix A and Bills et al. (2023) for further details.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- INTERACTIVE 03 · AUTOINTERP PIPELINE -->
+          <div class="lab reveal" id="autointerp-lab">
+            <div class="lab-head">
+              <div>
+                <span class="lab-kicker">INTERACTIVE 03 · 自动解释流水线</span>
+                <h3>一个“可解释性得分”是怎么算出来的？</h3>
+              </div>
+              <span class="badge badge-demo">流程复述 · 视觉为示意</span>
+            </div>
+            <div class="lab-body interp-lab">
+              <div class="interp-tabs" role="tablist" aria-label="自动解释的五个步骤">
+                <button type="button" role="tab" id="interpTab1" aria-controls="interpPanel1" aria-selected="true" data-step="1" class="is-active"><span class="it-num">01</span><span class="it-name">扫描片段</span></button>
+                <button type="button" role="tab" id="interpTab2" aria-controls="interpPanel2" aria-selected="false" data-step="2" tabindex="-1"><span class="it-num">02</span><span class="it-name">GPT-4 写解释</span></button>
+                <button type="button" role="tab" id="interpTab3" aria-controls="interpPanel3" aria-selected="false" data-step="3" tabindex="-1"><span class="it-num">03</span><span class="it-name">GPT-3.5 模拟</span></button>
+                <button type="button" role="tab" id="interpTab4" aria-controls="interpPanel4" aria-selected="false" data-step="4" tabindex="-1"><span class="it-num">04</span><span class="it-name">计算相关性</span></button>
+                <button type="button" role="tab" id="interpTab5" aria-controls="interpPanel5" aria-selected="false" data-step="5" tabindex="-1"><span class="it-num">05</span><span class="it-name">过滤无效特征</span></button>
+              </div>
+
+              <div class="interp-panels">
+                <!-- STEP 1 -->
+                <div class="interp-panel is-active" id="interpPanel1" role="tabpanel" aria-labelledby="interpTab1" data-panel="1">
+                  <div class="interp-visual">
+                    <div class="iv-scan">
+                      <div class="scan-big">50,000<small>个 OpenWebText 片段</small></div>
+                      <div class="scan-frag">
+                        <div class="scan-frag-top"><span>第 12,481 行 · 64 token</span><span>特征激活 → 整数 0–10</span></div>
+                        <p class="scan-text">“She said, <mark>it’s</mark> not about the money, it’s about the…”</p>
+                        <div class="heat-strip" aria-hidden="true">
+                          <i style="--v:.08"></i><i style="--v:.1"></i><i style="--v:.06"></i><i style="--v:.12"></i><i style="--v:.08"></i><i style="--v:.14"></i><i style="--v:.06"></i><i style="--v:.1"></i><i style="--v:.2"></i><i style="--v:.9"></i><i style="--v:.32"></i><i style="--v:.14"></i><i style="--v:.08"></i><i style="--v:.1"></i><i style="--v:.06"></i><i style="--v:.12"></i><i style="--v:.08"></i><i style="--v:.1"></i><i style="--v:.07"></i><i style="--v:.11"></i><i style="--v:.16"></i><i style="--v:.08"></i><i style="--v:.06"></i><i style="--v:.1"></i>
+                        </div>
+                        <div class="scan-legend"><span><i class="hl-high"></i>高激活</span><span><i class="hl-low"></i>低激活</span><span>每个 token 一个分数</span></div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="interp-text">
+                    <span class="panel-tag">STEP 01 · 采样</span>
+                    <h4>扫描 50,000 个片段，找“什么时候会亮”</h4>
+                    <p>对 OpenWebText 的前 50,000 行，每行取一个 64-token 片段，测出该特征在每个 token 上的激活，并重缩放到 0–10 的整数。</p>
+                    <div class="interp-stat"><b>50,000 × 64</b><span>个片段 × token 的扫描规模</span></div>
+                  </div>
+                </div>
+
+                <!-- STEP 2 -->
+                <div class="interp-panel" id="interpPanel2" role="tabpanel" aria-labelledby="interpTab2" data-panel="2" hidden>
+                  <div class="interp-visual">
+                    <div class="iv-top20">
+                      <div class="top20-head"><span>激活分数最高的 20 个片段</span><b>取前 5 个 → GPT-4</b></div>
+                      <div class="top20-bars" aria-hidden="true">
+                        <i style="--h:100%"></i><i style="--h:94%"></i><i style="--h:88%"></i><i style="--h:81%"></i><i style="--h:76%"></i><i style="--h:58%"></i><i style="--h:51%"></i><i style="--h:44%"></i><i style="--h:39%"></i><i style="--h:34%"></i><i style="--h:29%"></i><i style="--h:26%"></i><i style="--h:23%"></i><i style="--h:20%"></i><i style="--h:17%"></i><i style="--h:15%"></i><i style="--h:13%"></i><i style="--h:11%"></i><i style="--h:9%"></i><i style="--h:7%"></i>
+                      </div>
+                      <div class="gpt-explain">
+                        <span class="model-chip chip-gpt4">GPT-4</span>
+                        <div class="speech">“这个特征似乎对撇号（’）反应强烈，尤其是缩写和所有格中的撇号，例如 it’s、let’s。”</div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="interp-text">
+                    <span class="panel-tag">STEP 02 · 归纳解释</span>
+                    <h4>把 5 个高激活片段交给 GPT-4，让它写“假设”</h4>
+                    <p>GPT-4 会看到片段文本和逐 token 的激活值，任务是提出一个能解释“特征何时触发”的自然语言描述。这一步是从少数强例子中归纳规律。</p>
+                    <div class="interp-stat"><b>20 → 5</b><span>20 个高激活片段中取 5 个用于生成解释</span></div>
+                  </div>
+                </div>
+
+                <!-- STEP 3 -->
+                <div class="interp-panel" id="interpPanel3" role="tabpanel" aria-labelledby="interpTab3" data-panel="3" hidden>
+                  <div class="interp-visual">
+                    <div class="iv-sim">
+                      <div class="sim-head"><span class="model-chip chip-gpt35">GPT-3.5</span><span>按解释模拟每条 token 的激活</span><b>10 段 × 64 token = 640</b></div>
+                      <div class="sim-group-labels"><span class="grp grp-top">高激活片段 × 5</span><span class="grp grp-rand">随机片段 × 5</span></div>
+                      <div class="sim-row sim-row-pred"><span class="sim-row-label">模拟</span><div class="sim-strip" aria-hidden="true"><i style="--v:.85"></i><i style="--v:.9"></i><i style="--v:.2"></i><i style="--v:.75"></i><i style="--v:.1"></i><i style="--v:.12"></i> <i style="--v:.08"></i><i style="--v:.2"></i><i style="--v:.1"></i><i style="--v:.65"></i><i style="--v:.08"></i><i style="--v:.1"></i></div></div>
+                      <div class="sim-row sim-row-real"><span class="sim-row-label">真实</span><div class="sim-strip" aria-hidden="true"><i style="--v:.8"></i><i style="--v:.95"></i><i style="--v:.25"></i><i style="--v:.7"></i><i style="--v:.12"></i><i style="--v:.14"></i> <i style="--v:.1"></i><i style="--v:.22"></i><i style="--v:.08"></i><i style="--v:.6"></i><i style="--v:.1"></i><i style="--v:.07"></i></div></div>
+                      <p class="sim-note">两边越像，说明 GPT-4 写的解释越能泛化到新文本。</p>
+                    </div>
+                  </div>
+                  <div class="interp-text">
+                    <span class="panel-tag">STEP 03 · 模拟验证</span>
+                    <h4>让 GPT-3.5 用这段解释去“预测”激活</h4>
+                    <p>在另外 5 个高激活片段和 5 个随机片段（要求激活有非零变化）上，GPT-3.5 根据解释逐 token 给出预测激活。</p>
+                    <div class="interp-stat"><b>5 + 5 片段 = 640 token</b><span>高激活样本保证“有信号”，随机样本检验“是否只会认强例子”</span></div>
+                  </div>
+                </div>
+
+                <!-- STEP 4 -->
+                <div class="interp-panel" id="interpPanel4" role="tabpanel" aria-labelledby="interpTab4" data-panel="4" hidden>
+                  <div class="interp-visual">
+                    <div class="iv-corr">
+                      <svg viewBox="0 0 320 220" role="img" aria-label="散点图：GPT-3.5 模拟激活与真实激活呈正相关，示意相关系数约 0.55。">
+                        <g fill="none" stroke="#18231f" stroke-opacity=".14" stroke-width="1"><path d="M42 24V184H300"/><path d="M42 144H300M42 104H300M42 64H300"/></g>
+                        <g fill="none" stroke="#18231f" stroke-opacity=".5" stroke-width="1.2" font-size="10" font-family="monospace">
+                          <text x="8" y="188" fill="#5f6962" stroke="none">0</text><text x="4" y="148" fill="#5f6962" stroke="none">0.3</text><text x="4" y="108" fill="#5f6962" stroke="none">0.6</text><text x="4" y="68" fill="#5f6962" stroke="none">0.9</text><text x="6" y="28" fill="#5f6962" stroke="none">1.2</text>
+                        </g>
+                        <line x1="58" y1="166" x2="282" y2="62" stroke="#d8512f" stroke-width="2.2" stroke-dasharray="5 5" opacity=".7"/>
+                        <g fill="#0f766e" opacity=".9">
+                          <circle cx="72" cy="162" r="4.5"/><circle cx="86" cy="152" r="4.5"/><circle cx="98" cy="144" r="4.5"/><circle cx="114" cy="150" r="4.5"/><circle cx="128" cy="134" r="4.5"/><circle cx="142" cy="140" r="4.5"/><circle cx="156" cy="122" r="4.5"/><circle cx="170" cy="128" r="4.5"/><circle cx="186" cy="112" r="4.5"/><circle cx="198" cy="96" r="4.5"/><circle cx="212" cy="104" r="4.5"/><circle cx="228" cy="88" r="4.5"/><circle cx="242" cy="78" r="4.5"/><circle cx="256" cy="92" r="4.5"/><circle cx="272" cy="68" r="4.5"/><circle cx="256" cy="58" r="4.5"/><circle cx="220" cy="70" r="4.5"/><circle cx="108" cy="126" r="4.5"/>
+                        </g>
+                        <text x="232" y="204" font-size="11" fill="#5f6962" font-family="sans-serif">真实激活 →</text>
+                        <text x="20" y="18" font-size="11" fill="#5f6962" font-family="sans-serif">模拟激活 ↑</text>
+                      </svg>
+                      <div class="corr-readout"><span>相关系数</span><b>r ≈ 0.55</b><small>= 该特征的可解释性得分（示意）</small></div>
+                    </div>
+                  </div>
+                  <div class="interp-text">
+                    <span class="panel-tag">STEP 04 · 打分</span>
+                    <h4>模拟 vs 真实：相关系数就是分数</h4>
+                    <p>把 640 个 token 上的模拟激活与真实激活做相关：越接近 1，越能泛化；接近 0 表示这段解释基本没预测力；负分表示预测方向反了。</p>
+                    <div class="interp-stat"><b>top-and-random score</b><span>论文默认的混合评分；只用随机片段时分数会低很多（图 9）</span></div>
+                  </div>
+                </div>
+
+                <!-- STEP 5 -->
+                <div class="interp-panel" id="interpPanel5" role="tabpanel" aria-labelledby="interpTab5" data-panel="5" hidden>
+                  <div class="interp-visual">
+                    <div class="iv-skip">
+                      <div class="skip-card">
+                        <span class="skip-kicker">50,000 个片段中，激活有非零变化的片段数</span>
+                        <div class="skip-compare"><b>&lt; 20</b><span>不够 20 个</span></div>
+                        <div class="skip-divider"></div>
+                        <div class="skip-result"><span aria-hidden="true">→</span> 跳过该特征，不纳入统计</div>
+                        <p>几乎没有变化，或只在极少数片段里出现：GPT-4 看不到足够例子，相关性也无法稳定估计。</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="interp-text">
+                    <span class="panel-tag">STEP 05 · 质控</span>
+                    <h4>太“死”或太恒定的特征，直接跳过</h4>
+                    <p>如果在 50,000 个片段里，激活存在非零变化的片段不足 20 个，这个特征会被整体跳过——它要么从不激活（死特征），要么处处一样，没有可学的模式。</p>
+                    <div class="interp-stat"><b>&lt; 20 / 50,000</b><span>过滤阈值；省得让评分变成噪声</span></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="interp-nav">
+                <button type="button" class="btn-mini" id="interpPrev">← 上一步</button>
+                <span class="interp-counter" id="interpCounter">01 / 05</span>
+                <button type="button" class="btn-mini btn-mini-solid" id="interpNext">下一步 →</button>
+              </div>
+            </div>
+            <div class="lab-foot"><strong>协议细节：</strong>解释生成用 GPT-4，但模拟步骤用 GPT-3.5——因为该协议需要返回 logprobs，而当时 OpenAI 公开 API 只有 GPT-3.5 支持。这说明“自动解释”本身也是一个由外部 LLM 能力定义的评测。</div>
+          </div>
+
+          <!-- Table 1 -->
+          <div class="table-card reveal">
+            <div class="table-card-head">
+              <div><span class="section-tag">TABLE 1 · 表 1 中译</span><h3>第 1 层残差流的前五个特征：分数并不整齐</h3></div>
+              <p>论文按字典里的任意顺序取了前五个特征（layer 1 residual stream），不是挑最好看的来展示。注意第 2 行是<strong>负分</strong>，第 4 行虽得 0.57 分，描述里已经出现“兼管个人名字和名词”的多义迹象。</p>
+            </div>
+            <div class="table-scroll">
+              <table class="data-table feature-table">
+                <thead><tr><th>特征编号</th><th>GPT-4 生成的描述（中译）</th><th class="num-col">可解释性得分</th><th>怎么读</th></tr></thead>
+                <tbody>
+                  <tr><td><code>1-0000</code></td><td>个体名字的一部分，尤其是姓氏。<small class="en-inline">parts of individual names, especially last names.</small></td><td class="num-col"><span class="score-pill score-mid">0.33</span></td><td>中等：部分预测到了名字相关位置。</td></tr>
+                  <tr><td><code>1-0001</code></td><td>由主语或宾语执行的动作。<small class="en-inline">actions performed by a subject or object.</small></td><td class="num-col"><span class="score-pill score-neg">−0.11</span></td><td>负分：描述没能预测真实激活，方向都不对。</td></tr>
+                  <tr><td><code>1-0002</code></td><td>字母 “W” 以及以 “w” 开头的词。<small class="en-inline">instances of the letter ‘W’ and words beginning with ‘w’.</small></td><td class="num-col"><span class="score-pill score-good">0.55</span></td><td>较高：一个相对干净、可泛化的规则。</td></tr>
+                  <tr><td><code>1-0003</code></td><td>数字 “5”，同时对个人名字和部分名词有中低等激活。<small class="en-inline">the number ‘5’ and also records moderate to low activation for personal names and some nouns.</small></td><td class="num-col"><span class="score-pill score-good">0.57</span></td><td>最高，但已经“兼管”多个概念；高可解释性不等于完全单义。</td></tr>
+                  <tr><td><code>1-0004</code></td><td>法律术语与法庭案例引用。<small class="en-inline">legal terms and court case references.</small></td><td class="num-col"><span class="score-pill score-low">0.19</span></td><td>偏弱：领域较窄，预测泛化有限。</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="prose">
+            <div class="translation-pair reveal">
+              <div class="lang lang-zh" lang="zh-CN">
+                <p>我们把字典特征的可解释性得分与多种寻找特征字典的替代方法进行比较，具体包括：a) 默认基（default basis）；b) 随机方向；c) 主成分分析（PCA）；d) 独立成分分析（ICA）。对残差流中的随机方向与默认基，我们把负激活替换为 0，使所有特征激活非负。</p>
+                <p>图 2 表明，按这一度量，我们的字典特征远比可比技术找到的特征更可解释。我们还发现，这种效应的强度随着模型层数加深而减弱：在第 4 层与 ICA 相当，在最后一层提升很小。</p>
+                <p>这可能说明稀疏自编码器在较后层效果变差，也可能与自动解释本身的困难有关：一方面，后层特征建立在前层之上，可能更复杂；另一方面，它们往往最好通过“对输出的影响”来解释。Bills 等人（2023）表明，GPT-4 能生成与人类解释平均质量非常接近的解释；但他们也指出，当前 LLM 能发现的模式有限，有时难以发现围绕下一个或前一个 token（而非当前 token）的模式，而且在当前协议下无法通过查看输出变化或其他数据来验证解释。</p>
+              </div>
+              <div class="lang lang-en" lang="en">
+                <p>We assess our interpretability scores against a variety of alternative methods for finding dictionaries of features in language models. In particular, we compare interpretability scores on our dictionary features to those produced by a) the default basis, b) random directions, c) Principal Component Analysis (PCA), and d) Independent Component Analysis (ICA). For the random directions and for the default basis in the residual stream, we replace negative activations with zeros so that all feature activations are nonnegative.</p>
+                <p>Figure 2 shows that our dictionary features are far more interpretable by this measure than dictionary features found by comparable techniques. We find that the strength of this effect declines as we move through the model, being comparable to ICA in layer 4 and showing minimal improvement in the final layer.</p>
+                <p>This could indicate that sparse autoencoders work less well in later layers but also may be connected to the difficulties of automatic interpretation, both because by building on earlier layers, later features may be more complex, and because they are often best explained by their effect on the output. Bills et al. (2023) showed that GPT-4 is able to generate explanations that are very close to the average quality of the human-generated explanations given similar data. However, they also showed that current LLMs are limited in the kinds of patterns that they can find, sometimes struggling to find patterns that center around next or previous tokens rather than the current token, and in the current protocol are unable to verify outputs by looking at changes in output or other data.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- READING LAB · INTERPRETABILITY CHART -->
+          <div class="lab reveal" id="auto-chart-lab">
+            <div class="lab-head">
+              <div>
+                <span class="lab-kicker">READING LAB · 交互读图</span>
+                <h3>SAE 的领先，为什么越往后层越小？</h3>
+              </div>
+              <span class="badge badge-demo">数值据图 2 近似估读 · 非精确数据</span>
+            </div>
+            <div class="lab-body chart-lab-body">
+              <div class="chart-toolbar">
+                <div class="chart-legend" id="autoLegend" role="group" aria-label="切换显示的方法">
+                  <button type="button" class="legend-btn is-on" data-series="sae" aria-pressed="true"><i style="--c:#d8512f"></i>稀疏编码 SAE</button>
+                  <button type="button" class="legend-btn is-on" data-series="ica" aria-pressed="true"><i style="--c:#3559c7"></i>ICA</button>
+                  <button type="button" class="legend-btn is-on" data-series="relu" aria-pressed="true"><i style="--c:#2f8f5b"></i>Identity ReLU</button>
+                  <button type="button" class="legend-btn is-on" data-series="pca" aria-pressed="true"><i style="--c:#c18a1a"></i>PCA</button>
+                  <button type="button" class="legend-btn is-on" data-series="random" aria-pressed="true"><i style="--c:#8a5aa8"></i>Random</button>
+                </div>
+                <div class="chart-quick">
+                  <button type="button" data-preset="all">全部对比</button>
+                  <button type="button" data-preset="saecia">只看 SAE / ICA</button>
+                </div>
+              </div>
+              <div class="chart-wrap" id="autoChartWrap">
+                <svg id="autoChart" viewBox="0 0 760 400" role="img" aria-label="折线图：第 0 到 5 层残差流上，稀疏编码、ICA、Identity ReLU、PCA 与随机方向的平均自动可解释性得分。稀疏编码在早期层明显领先，第 4 层与 ICA 接近，第 5 层差距缩小。"></svg>
+                <div class="chart-tip" id="autoChartTip" hidden></div>
+              </div>
+              <div class="chart-caption-row">
+                <span>横轴：层号（Layer 0–5，Pythia-70M 的 6 层残差流）</span>
+                <span>纵轴：平均自动可解释性得分（越高越好）</span>
+                <span>悬停 / 触摸圆点查看数值</span>
+              </div>
+              <details class="data-details">
+                <summary>查看近似数据表与说明</summary>
+                <div class="table-scroll">
+                  <table class="data-table compact-table">
+                    <thead><tr><th>方法</th><th>Layer 0</th><th>Layer 1</th><th>Layer 2</th><th>Layer 3</th><th>Layer 4</th><th>Layer 5</th></tr></thead>
+                    <tbody>
+                      <tr><td>SAE 稀疏编码</td><td>0.303</td><td>0.268</td><td>0.231</td><td>0.239</td><td>0.200</td><td>0.151</td></tr>
+                      <tr><td>ICA</td><td>0.143</td><td>0.110</td><td>0.138</td><td>0.141</td><td>0.170</td><td>0.162</td></tr>
+                      <tr><td>Identity ReLU</td><td>0.078</td><td>0.060</td><td>0.093</td><td>0.104</td><td>0.099</td><td>0.091</td></tr>
+                      <tr><td>PCA</td><td>0.062</td><td>0.062</td><td>0.108</td><td>0.102</td><td>0.119</td><td>0.118</td></tr>
+                      <tr><td>Random</td><td>0.054</td><td>0.060</td><td>0.068</td><td>0.078</td><td>0.076</td><td>0.073</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+                <p class="data-details-note">上表由交互图根据论文图 2 视觉估读而来，仅为方便读图，不是作者公布的原始数值；原图含 95% 置信区间与精确坐标，点击下方原图放大核对。论文设置：150 个特征 / 方法，R = 2，α = 0.00086，训练 10 epochs。</p>
+              </details>
+            </div>
+            <div class="lab-foot"><strong>读图抓三点：</strong>① 第 0 层 SAE 约 0.30，是次优 ICA 的两倍多；② 第 1–3 层 SAE 仍明显领先，但整体在下降；③ 到第 4 层差距缩小（SAE 约 0.20，ICA 约 0.17），第 5 层两者几乎持平（SAE 约 0.15，ICA 约 0.16，置信区间重叠）。这条“随深度衰减”的趋势，比“SAE 永远第一”更接近论文的原意。</div>
+          </div>
+
+          <!-- Original Figure 2 -->
+          <div class="figure-block reveal">
+            <figure class="paper-figure paper-figure-soft">
+              <button type="button" class="figure-zoom figure-zoom-narrow" data-lightbox="assets/figures/fig2-autointerp.png" data-kicker="PAPER FIGURE · 图 2" data-title="论文图 2：残差流各层的自动可解释性得分" data-caption="图 2：残差流中我们学到的方向与多种基线在 top-and-random 自动可解释性得分上的平均值，每种方法使用 150 个特征。误差棒表示均值的 95% 置信区间。这里使用的特征字典以 α = 0.00086、R = 2 训练 10 个 epoch。" data-source="Cunningham et al. (2023), Figure 2. 原图版权归原作者所有。">
+                <img src="assets/figures/fig2-autointerp.png" alt="论文图 2：横轴为层 0 到 5，纵轴为平均自动可解释性得分；红色 SAE 点在每层都高于或接近其他方法，但随层数下降。" loading="lazy">
+                <span class="zoom-hint"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="9" cy="9" r="5.2"/><path d="M13 13l4 4M9 6.8v4.4M6.8 9h4.4"/></svg>点击放大</span>
+              </button>
+              <figcaption><span class="fig-label">论文原图 · 图 2</span>残差流中 SAE 学到的方向与多种基线的平均 top-and-random 自动可解释性得分（每种方法 150 个特征，误差棒为 95% 置信区间；α = 0.00086，R = 2，训练 10 epochs）。<span class="fig-en">Average top-and-random autointerpretability score of our learned directions in the residual stream, compared to a number of baselines.</span></figcaption>
+            </figure>
+            <div class="figure-notes">
+              <div class="figure-note"><span class="fn-no">1</span><strong>早期层差距最大</strong><p>第 0 层 SAE 约 0.30，ICA 约 0.14，Identity ReLU 约 0.08，PCA 与随机方向约 0.06——SAE 不只是“略好”。</p></div>
+              <div class="figure-note"><span class="fn-no">2</span><strong>第 4 层起被 ICA 追上</strong><p>SAE 从 0.30 一路下滑；ICA 则从 0.14 缓慢升到约 0.17。第 4 层两者已很接近（约 0.20 vs 0.17）；最后一层 SAE 约 0.15、ICA 约 0.16，差距最小且置信区间重叠。</p></div>
+              <div class="figure-note"><span class="fn-no">3</span><strong>可能的两种解释</strong><p>一是 SAE 在后层学得没那么好；二是后层特征更抽象，且自动解释协议不擅长评估“依赖输出效果”或“围绕前后 token”的特征。论文没有把二者区分开。</p></div>
+            </div>
+          </div>
+
+          <!-- Robustness -->
+          <div class="subhead reveal" id="robustness-cards">
+            <span class="section-tag">ROBUSTNESS · 稳健性检查</span>
+            <h3>审稿人最容易追问的三个“会不会只是假象？”</h3>
+          </div>
+          <div class="robust-grid">
+            <article class="robust-card reveal">
+              <div class="robust-top"><span class="robust-tag">附录 C.2 · 图 9</span><span class="robust-icon" aria-hidden="true">?</span></div>
+              <h4>只用随机片段打分，会不会就没了？</h4>
+              <p>不会完全消失。只用随机片段时，所有方法的得分都明显下降（特征重尾、样本有限），但 SAE 依然稳定优于基线，尤其在早期层。</p>
+              <p class="robust-verdict">论文观点：随机片段少时，这反而可能<strong>低估</strong>稀疏编码的优势，因为 SAE 特征更稀疏，更难在随机片段里“撞见”高激活。</p>
+              <button type="button" class="text-link link-btn" data-lightbox="assets/figures/fig9-random-only.png" data-kicker="APPENDIX C.2 · 图 9" data-title="论文图 9：只用随机片段时的可解释性得分" data-caption="图 9：各层仅使用随机片段的自动可解释性得分——衡量对高激活簇的解释能在多大程度上说明整个激活范围。与 Bills 等人（2023）一致，随机片段得分显著低于 top-and-random，但 SAE 特征仍持续优于基线，尤其是在早期层。" data-source="Cunningham et al. (2023), Figure 9. 原图版权归原作者所有。">查看论文图 9 <span aria-hidden="true">↗</span></button>
+            </article>
+            <article class="robust-card reveal">
+              <div class="robust-top"><span class="robust-tag">附录 C.1 · 图 8</span><span class="robust-icon" aria-hidden="true">R</span></div>
+              <h4>是不是只有超完备字典（R &gt; 1）才有效？</h4>
+              <p>不是。作者比较了 R = 0.5 到 32 的字典：即使字典比模型维度还小（R &lt; 1），学到的特征依然比基线更可解释。</p>
+              <p class="robust-verdict">代价是：小字典重构激活更差，解释的总方差更少。所以“单个特征好懂”和“整体重构得准”是两件事，大字典用更多特征补上了后者。</p>
+              <button type="button" class="text-link link-btn" data-lightbox="assets/figures/fig8-dictionary-size.png" data-kicker="APPENDIX C.1 · 图 8" data-title="论文图 8：不同字典大小下的平均可解释性得分" data-caption="图 8：不同字典大小下的平均可解释性得分比较。所有字典都在 Pythia-70M 跑 Pile 得到的 2000 万个激活向量上训练，α = 0.00086。" data-source="Cunningham et al. (2023), Figure 8. 原图版权归原作者所有。">查看论文图 8 <span aria-hidden="true">↗</span></button>
+            </article>
+            <article class="robust-card reveal">
+              <div class="robust-top"><span class="robust-tag">附录 G · 图 18</span><span class="robust-icon" aria-hidden="true">K</span></div>
+              <h4>公平吗？PCA / ICA 能不能也限制激活数量？</h4>
+              <p>SAE 特征有偏置，只在一个超平面之外激活；PCA 方向则对整个半空间有响应。作者给 PCA / ICA 加上“每个数据点最多 K 个方向激活”的限制，K 对齐 SAE 的平均活跃特征数。</p>
+              <p class="robust-verdict">结果是：这一差异只能解释提升中的一小部分，并不能推翻 SAE 的优势。</p>
+              <button type="button" class="text-link link-btn" data-lightbox="assets/figures/fig18-topk.png" data-kicker="APPENDIX G · 图 18" data-title="论文图 18：加入 Top-K 基线后的各层可解释性" data-caption="图 18：残差流各层的自动可解释性得分，包含 ICA 与 PCA 的 top-K 基线。K 被设为该层 SAE 字典（R = 1，α = 8.6e-4）的平均活跃特征数。" data-source="Cunningham et al. (2023), Figure 18. 原图版权归原作者所有。">查看论文图 18 <span aria-hidden="true">↗</span></button>
+            </article>
+          </div>
+
+          <div class="note note-crit reveal">
+            <div class="note-title"><span class="stamp stamp-crit">细读</span><span>0.55 分到底证明了什么？别把“可解释性得分”当成“完全理解”</span></div>
+            <div class="note-body">
+              <ul class="note-list">
+                <li><strong>它测的是预测力，不是机制。</strong>得分只说明“这段自然语言解释能预测另外 640 个 token 上的激活”，并不保证覆盖该特征在所有语境中的行为。</li>
+                <li><strong>评测者本身是 LLM。</strong>解释由 GPT-4 写，模拟由 GPT-3.5 做（评分需要 logprobs）。分数会受外部模型能力、提示词与偏差影响。</li>
+                <li><strong>top-random 会抬高分数。</strong>5 个高激活 + 5 个随机片段让“识别高激活”相对容易；纯随机片段得分低得多。论文用随机-only 检查补强了结论，但读者应知道主图用的是混合评分。</li>
+                <li><strong>单个特征并不都干净。</strong>表 1 里就有负分（1-0001）和兼管名字/名词的特征（1-0003）。SAE 降低的是平均多义性，不是把每个特征都变成完美单义。</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="takeaway reveal">
+            <span class="takeaway-mark">本节要点</span>
+            <p>自动解释给出的是一份<strong>“可证伪的假设”</strong>：如果 GPT-4 写的描述真的抓住了特征含义，它就应该能预测未见过文本上的激活。按这个标准，SAE 特征在早中期层明显好于 PCA、ICA 等基线，但优势随层数加深而缩小。</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================
+           04 · IOI / CAUSAL LOCALISATION
+      ============================================================ -->
+      <section id="ioi" class="section" data-nav="ioi" data-label="04 · IOI 因果定位">
+        <div class="container">
+          <header class="section-head reveal">
+            <div class="sec-meta"><span class="sec-num">04</span><span class="sec-kicker">EVIDENCE II · 因果定位</span></div>
+            <h2>不只看它“像什么”，<br><span class="accent">还要看它“管什么”。</span></h2>
+            <p class="sec-dek">可解释性得分是相关性证据。作者进一步用激活修补做因果实验：把反事实句的特征差异逐项“搬”进原句，看哪些特征真正让模型把答案从 Bob 改成 Vanessa。</p>
+          </header>
+
+          <div class="prose">
+            <div class="translation-pair reveal">
+              <div class="lang lang-zh" lang="zh-CN">
+                <p>在本节中，我们量化检验：与模型激活的 PCA 分解相比，学到的字典特征是否能把某种具体模型行为定位得更紧密。我们使用<strong>激活修补</strong>（activation patching）——一种因果中介分析（causal mediation analysis; Vig et al., 2020）——沿着字典特征指示的方向编辑模型内部激活，并测量模型输出的变化。我们发现，在研究任务上，要达到给定水平的 KL 散度，字典特征所需的修补少于可比分解（图 3）。</p>
+                <p>具体来说，我们研究模型在<strong>间接宾语识别</strong>（Indirect Object Identification, IOI）任务上的行为（Wang et al., 2022）：模型需要补全 “Then, Alice and Bob went to the store. Alice gave a snack to ____” 这样的句子。选择这个任务，是因为它刻画了一个简单的、此前已被研究过的模型行为。请记住：我们的特征字典训练完全是任务无关的，并没有特别强调任何任务。</p>
+              </div>
+              <div class="lang lang-en" lang="en">
+                <p>In this section, we quantify whether our learned dictionary features localise a specific model behaviour more tightly than the PCA decomposition of the model’s activations. We do this via activation patching, a form of causal mediation analysis (Vig et al., 2020), through which we edit the model’s internal activations along the directions indicated by our dictionary features and measure the changes to the model’s outputs. We find that our dictionary features require fewer patches to reach a given level of KL divergence on the task studied than comparable decompositions (Figure 3).</p>
+                <p>Specifically, we study model behaviour on the Indirect Object Identification (IOI) task (Wang et al., 2022), in which the model completes sentences like “Then, Alice and Bob went to the store. Alice gave a snack to ____”. This task was chosen because it captures a simple, previously-studied model behaviour. Recall that the training of our feature dictionaries does not emphasize any particular task.</p>
+              </div>
+            </div>
+
+            <div class="note note-explain reveal">
+              <div class="note-title"><span class="stamp">讲解</span><span>激活修补到底在“修”什么？</span></div>
+              <div class="note-body">
+                <p>把原句想象成一张已经录好的混音带，反事实目标句是另一张。我们想知道：两张带子之间的差异，有多少来自某几个音轨（特征）？激活修补的做法是：在某一层，把目标句在这些特征上的激活值<strong>搬</strong>到原句里，然后继续跑完网络。</p>
+                <p>如果只搬少数几个特征，原句的答案就从 <strong>Bob</strong> 翻成 <strong>Vanessa</strong>，说明这些特征抓住了行为差异的关键；如果需要搬几百个特征才能做到，说明分解太“散”。这就是“定位得紧不紧”的因果版本。</p>
+              </div>
+            </div>
+
+            <div class="translation-pair reveal">
+              <div class="lang lang-zh" lang="zh-CN">
+                <p>在我们的实验里，我们先让模型跑一遍<strong>反事实目标句</strong>——它是原 IOI 句的一个变体，把间接宾语换掉（例如把 “Bob” 换成 “Vanessa”）——保存字典特征的编码激活；然后用这些保存的激活去编辑模型在<strong>原句</strong>上的残差流。</p>
+                <p>具体流程如下。固定要干预的模型层。先在目标句上运行模型，保存模型输出 logits <span class="inline-math">y</span>，以及该层在 <span class="inline-math">k</span> 个 token 上编码得到的特征 <span class="inline-math">c̄<sub>1</sub>, …, c̄<sub>k</sub></span>。然后在原句上运行模型直到干预层，计算每个 token 的编码特征 <span class="inline-math">c<sub>1</sub>, …, c<sub>k</sub></span>，并在每个位置把残差流向量 <span class="inline-math">x<sub>i</sub></span> 替换为修补后的向量：</p>
+              </div>
+              <div class="lang lang-en" lang="en">
+                <p>In our experiment, we run the model on a counterfactual target sentence, which is a variant of the base IOI sentence with the indirect object changed (e.g., with “Bob” replaced by “Vanessa”); save the encoded activations of our dictionary features; and use the saved activations to edit the model’s residual stream when run on the base sentence.</p>
+                <p>In particular, we perform the following procedure. Fix a layer of the model to intervene on. Run the model on the target sentence, saving the model output logits y and the encoded features c̄<sub>1</sub>, …, c̄<sub>k</sub> of that layer at each of the k tokens. Then, run the model on the base sentence up through the intervention layer, compute the encoded features c<sub>1</sub>, …, c<sub>k</sub> at each token, and at each position replace the residual stream vector x<sub>i</sub> with the patched vector</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="formula-card formula-card-wide formula-standalone reveal">
+            <div class="formula-main">x′<sub>i</sub> = x<sub>i</sub> + <span class="sum">Σ</span><sub>j∈F</sub> (c̄<sub>i,j</sub> − c<sub>i,j</sub>) f<sub>j</sub></div>
+            <p class="formula-desc">F 是我们选择干预的特征子集。直观读法：<strong>原句的残差向量 + 选定特征在“目标句 − 原句”之间的激活差 × 对应特征方向</strong>。没被选中的特征保持原样。</p>
+          </div>
+
+          <div class="prose">
+            <div class="translation-pair reveal">
+              <div class="lang lang-zh" lang="zh-CN">
+                <p>令 <span class="inline-math">z</span> 表示把修补后的残差流 <span class="inline-math">x′<sub>1</sub>, …, x′<sub>k</sub></span> 送入模型后得到的输出 logits。最后计算 KL 散度 <span class="inline-math">D<sub>KL</sub>(z‖y)</span>，它衡量修补后模型的预测与目标句预测有多接近。我们会把这些干预与使用第 3.2 节 PCA 主成分进行的等价干预作比较。</p>
+                <p>为了选择特征子集 <span class="inline-math">F</span>，我们使用 Conmy 等人（2023）的自动回路发现（Automated Circuit Discovery, ACDC）算法。具体来说，我们在自己的特征上使用他们的 Algorithm 4.1：把特征视为一张扁平的计算图，每个特征对 <span class="inline-math">D<sub>KL</sub></span> 指标贡献一个独立的改变（按上述方式计算，并在 50 个 IOI 数据点组成的测试集上取平均）。结果得到特征上的一个排序，使得修补“下一个特征”通常比修补之前任何一个特征带来更小的 <span class="inline-math">D<sub>KL</sub></span>。于是我们的特征子集 <span class="inline-math">F</span> 就是这个排序下的前 <span class="inline-math">k</span> 个特征。我们对每种分解分别运行 ACDC。</p>
+              </div>
+              <div class="lang lang-en" lang="en">
+                <p>where F is the subset of the features which we intervene on. Let z denote the output logits of the model when you finish applying it to the patched residual stream x′<sub>1</sub>, …, x′<sub>k</sub>. Finally, compute the KL divergence D<sub>KL</sub>(z‖y), which measures how close the patched model’s predictions are to the target’s. We compare these interventions to equivalent interventions using principal components found as in Section 3.2.</p>
+                <p>To select the feature subset F, we use the Automated Circuit Discovery (ACDC) algorithm of Conmy et al. (2023). In particular, we use their Algorithm 4.1 on our features, treating them as a flat computational graph in which every feature contributes an independent change to the D<sub>KL</sub> output metric, as described above and averaged over a test set of 50 IOI data points. The result is an ordering on the features so that patching the next feature usually results in a smaller D<sub>KL</sub> loss than each previous feature. Then our feature subsets F are the first k features under this ordering. We applied ACDC separately on each decomposition.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- INTERACTIVE 04 · IOI PATCHING LAB -->
+          <div class="lab reveal" id="ioi-lab">
+            <div class="lab-head">
+              <div>
+                <span class="lab-kicker">INTERACTIVE 04 · IOI 修补台</span>
+                <h3>逐组写入反事实特征：把答案从 Bob 推向 Vanessa</h3>
+              </div>
+              <span class="badge badge-demo">教学示意 · 12 组压缩自 500 特征</span>
+            </div>
+            <div class="lab-body ioi-grid">
+              <div class="ioi-context">
+                <div class="ioi-sentence ioi-sentence-base">
+                  <div class="ioi-sent-head"><span>原句 Base · 行为来源 x</span><span class="ioi-chip chip-bob" id="ioiBaseChip">原本预测：Bob</span></div>
+                  <p>Then, <span class="name name-subject">Alice</span> and <span class="name name-bob">Bob</span> went to the store. <span class="name name-subject">Alice</span> gave a snack to <span class="blank">___</span></p>
+                </div>
+                <div class="ioi-sentence ioi-sentence-target">
+                  <div class="ioi-sent-head"><span>反事实目标 Target · 输出分布 y</span><span class="ioi-chip chip-vanessa">目标答案：Vanessa</span></div>
+                  <p>Then, <span class="name name-subject">Alice</span> and <span class="name name-vanessa">Vanessa</span> went to the store. <span class="name name-subject">Alice</span> gave a snack to <span class="blank">___</span></p>
+                </div>
+
+                <div class="pred-panel">
+                  <div class="pred-head"><span>修补后模型对空白的下一 token 预测</span><span class="pred-status" id="ioiStatus">尚未修补：保持原句行为</span></div>
+                  <div class="pred-row"><span class="pred-name name-bob">Bob</span><div class="pred-track"><i id="ioiBarBob"></i></div><b id="ioiProbBob">88%</b></div>
+                  <div class="pred-row"><span class="pred-name name-vanessa">Vanessa</span><div class="pred-track"><i id="ioiBarVanessa"></i></div><b id="ioiProbVanessa">4%</b></div>
+                  <div class="pred-row pred-row-other"><span class="pred-name">其他 token</span><div class="pred-track"><i id="ioiBarOther"></i></div><b id="ioiProbOther">8%</b></div>
+                </div>
+              </div>
+
+              <div class="ioi-control">
+                <div class="control-label">选择特征分解</div>
+                <div class="ioi-modes" id="ioiModes" role="group" aria-label="选择特征分解方法">
+                  <button type="button" data-mode="sae" class="is-active" aria-pressed="true"><i style="--c:#0f766e"></i><span>SAE 稀疏<small>α = 3e-4 · R = 4</small></span></button>
+                  <button type="button" data-mode="strong" aria-pressed="false"><i style="--c:#c18a1a"></i><span>SAE 强稀疏<small>α = 1e-3 · R = 4</small></span></button>
+                  <button type="button" data-mode="pca" aria-pressed="false"><i style="--c:#8a5aa8"></i><span>PCA<small>主成分方向</small></span></button>
+                  <button type="button" data-mode="dense" aria-pressed="false"><i style="--c:#3559c7"></i><span>非稀疏 SAE<small>α = 0 · R = 4</small></span></button>
+                </div>
+
+                <div class="control-label ioi-k-label"><span>已修补的特征组</span><output id="ioiKOut" for="ioiK">0 / 12 组</output></div>
+                <input type="range" id="ioiK" min="0" max="12" step="1" value="0" aria-label="已修补的特征组数量">
+                <div class="range-ends"><span>0 · 完全不修补</span><span>12 · 全部写入</span></div>
+
+                <div class="ioi-readout">
+                  <div class="kl-box">
+                    <span>KL(z ‖ y)<small>越小 = 越接近反事实目标</small></span>
+                    <b id="ioiKL">2.05</b>
+                    <em id="ioiKLExtra">距离目标还很远</em>
+                  </div>
+                  <div class="kl-chart">
+                    <svg id="ioiChart" viewBox="0 0 520 260" role="img" aria-label="示意曲线：KL 散度随修补特征组数下降；SAE 稀疏 α=3e-4 下降最快，PCA 与非稀疏 SAE 较慢，强稀疏 SAE 的地板较高。"></svg>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="ioi-queue">
+              <div class="queue-head"><span>修补队列（按 ACDC 排序 · 示意顺序）</span><span id="ioiQueueHint">已写入前 0 组特征差异</span></div>
+              <div class="queue-chips" id="ioiQueue" aria-live="polite"></div>
+            </div>
+            <div class="lab-foot"><strong>这个演示在夸张什么？</strong>论文图 3 的横轴最多到 500 个特征，这里把它压缩成 12 个“特征组”；曲线由公式生成，预测概率也是示意，不是 Pythia-410M 的实测输出。它想让你体验的是<strong>比较逻辑</strong>：同样的修补步数，不同分解把 KL 压下去的速度不同；强稀疏 α = 1e-3 虽然更稀疏，却因为重构精度差而停在更高的 KL 地板。队列里的特征名称只是帮助理解的示意——论文对每种分解分别运行 ACDC，各自排序。<strong>真实曲线见下方图 3。</strong></div>
+          </div>
+
+          <div class="prose">
+            <div class="translation-pair reveal">
+              <div class="lang lang-zh" lang="zh-CN">
+                <p>我们在图 3 中表明：与 PCA 分解相比，稀疏特征字典可以用更少的修补（左图）和更小的编辑幅度（右图），达到相同程度的模型编辑效果（以与目标之间的 KL 散度衡量）。我们还表明，如果训练一个非稀疏字典（α = 0），这种效果就不会出现。不过，稀疏系数 α 更大的字典，其整体重构精度更低——这在图 3 中表现为更高的最小 KL 散度。图 3 考虑的是对第 11 层残差流的干预，其他层的干预结果见附录 F。</p>
+              </div>
+              <div class="lang lang-en" lang="en">
+                <p>We show in Figure 3 that our sparse feature dictionaries allow the same amount of model editing, as measured by KL divergence from the target, in fewer patches (Left) and with smaller edit magnitude (Right) than the PCA decomposition. We also show that this does not happen if we train a non-sparse dictionary (α = 0). However, dictionaries with a larger sparsity coefficient α have lower overall reconstruction accuracy which appears in Figure 3 as a larger minimum KL divergence. In Figure 3 we consider interventions on layer 11 of the residual stream, and we plot interventions on other layers in Appendix F.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Original Figure 3 -->
+          <div class="figure-block reveal">
+            <figure class="paper-figure">
+              <button type="button" class="figure-zoom" data-lightbox="assets/figures/fig3-ioi.png" data-kicker="PAPER FIGURE · 图 3" data-title="论文图 3：IOI 任务上的激活修补结果" data-caption="图 3：（左）修补的特征数量 vs 与目标之间的 KL 散度，比较不同残差流分解。（右）平均编辑幅度 vs 与目标之间的 KL 散度。特征字典在 Pile 前 10,000 条（约 7M 个激活）上训练，模型为 Pythia-410M 第 11 层，使用图中标注的 α 与 R 值。" data-source="Cunningham et al. (2023), Figure 3. 原图版权归原作者所有。">
+                <img src="assets/figures/fig3-ioi.png" alt="论文图 3：两张并排曲线图。左图显示修补特征数增加时 KL 散度下降；右图显示平均编辑幅度增加时 KL 散度下降。SAE 稀疏字典曲线总体更靠左下。" loading="lazy">
+                <span class="zoom-hint"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="9" cy="9" r="5.2"/><path d="M13 13l4 4M9 6.8v4.4M6.8 9h4.4"/></svg>点击放大</span>
+              </button>
+              <figcaption><span class="fig-label">论文原图 · 图 3</span>IOI 任务上的激活修补。<strong>左：</strong>修补的特征数 vs 距目标的 KL 散度；<strong>右：</strong>平均编辑幅度 vs 距目标的 KL 散度。曲线越靠左下，表示用更少修补 / 更小改动就能把行为推向反事实目标。设置：Pythia-410M 第 11 层，Pile 前 10,000 条（约 7M 激活），R = 4，图中各 α 值。<span class="fig-en">Number of features patched vs KL divergence from target (Left); mean edit magnitude vs KL divergence (Right).</span></figcaption>
+            </figure>
+            <div class="figure-notes">
+              <div class="figure-note"><span class="fn-no">1</span><strong>少修补 = 定位更紧</strong><p>左图：α = 1e-4 / 3e-4 的 SAE 在最初几十到一百多个特征内把 KL 压得最快；非稀疏 α = 0 与 PCA 的起步更慢。α = 1e-3 虽然起点陡，却很快停在约 0.38 的地板。</p></div>
+              <div class="figure-note"><span class="fn-no">2</span><strong>编辑幅度更小</strong><p>右图：在 KL 从约 1.5 降到 0.3 的大部分区间里，α = 1e-4 / 3e-4 的稀疏字典（浅 / 中蓝）位于最左侧，说明达到相同 KL 的平均编辑幅度更小；PCA、非负 PCA 更靠右，α = 0 最靠右。</p></div>
+              <div class="figure-note"><span class="fn-no">3</span><strong>强稀疏的代价：KL 地板</strong><p>α = 1e-3 的曲线停在约 0.38：太稀疏导致重构精度下降，怎么修补都到不了低 KL。要逼近零 KL，各方法的平均编辑幅度都要推到约 1.5–2；PCA 最终也能到很低 KL，但在少量修补 / 小编辑区间的效率不如中等稀疏的 SAE。</p></div>
+            </div>
+          </div>
+
+          <div class="note note-crit reveal">
+            <div class="note-title"><span class="stamp stamp-crit">细读</span><span>这张图说明了什么，又没说明什么？</span></div>
+            <div class="note-body">
+              <ul class="note-list">
+                <li><strong>任务专用，字典通用。</strong>排序和修补都为 IOI 任务服务，但字典本身是在 Pile 上任务无关地训练的。作者认为这说明“通用字典里已经藏着完成特定行为所需的特征”。</li>
+                <li><strong>“更少修补”依赖排序。</strong>每种分解都各自用 ACDC 排序，比较的是“各自最好的前 k 个特征”。这是公平的，但也意味着换一个排序算法、层或任务，曲线可能变化（其他层见附录 F 图 17）。</li>
+                <li><strong>KL 地板 ≠ 定位失败。</strong>强稀疏字典无法到达零 KL，是因为重构本身丢了信息，并非特征找错了位置。稀疏性、重构保真、因果定位三者必须一起看。</li>
+                <li><strong>不是“SAE 在每个点都最好”。</strong>PCA 的曲线在修补极多时也能到达很低 KL；SAE 的强项是<strong>达到给定 KL 的效率</strong>和<strong>编辑幅度</strong>。</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="takeaway reveal">
+            <span class="takeaway-mark">本节要点</span>
+            <p>激活修补把“可解释性”推进到因果层面：稀疏字典不仅让特征看起来更干净，还能用<strong>更少的特征修补、更小的编辑幅度</strong>把原句行为推向反事实目标。代价是 α 不能一味调大——重构误差会给 KL 设下地板。</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================
+           05 · CASE STUDIES
+      ============================================================ -->
+      <section id="cases" class="section" data-nav="cases" data-label="05 · 案例研究">
+        <div class="container">
+          <header class="section-head reveal">
+            <div class="sec-meta"><span class="sec-num">05</span><span class="sec-kicker">CASE STUDIES · 案例研究</span></div>
+            <h2>一个撇号，一条回路：<br><span class="accent">把单个特征看透</span></h2>
+            <p class="sec-dek">平均分再高，也得回到具体特征上看它是否真的“单义”。作者从三个方向解剖字典特征：什么输入会点亮它（Input）、消融它如何改变输出（Output）、前后层哪些特征在因果上连着它（Intermediate）。</p>
+          </header>
+
+          <div class="prose">
+            <div class="translation-pair reveal">
+              <div class="lang lang-zh" lang="zh-CN">
+                <p>在本节中，我们研究单个字典特征，重点展示几个似乎对应单一人类可理解解释（也就是单义，monosemantic）的特征。我们对字典特征做三种分析来确定它们的语义：<strong>(1) 输入</strong>：找出哪些 token、在什么语境下会激活该字典特征；<strong>(2) 输出</strong>：确定消融该特征如何改变模型的输出 logits；<strong>(3) 中间特征</strong>：找出前层中哪些字典特征导致了被分析特征的激活。</p>
+              </div>
+              <div class="lang lang-en" lang="en">
+                <p>In this section, we investigate individual dictionary features, highlighting several that appear to correspond to a single human-understandable explanation (i.e., that are monosemantic). We perform three analyses of our dictionary features to determine their semantic meanings: (1) Input: We identify which tokens activate the dictionary feature and in which contexts, (2) Output: We determine how ablating the feature changes the output logits of the model, and (3) Intermediate features: We identify the dictionary features in previous layers that cause the analysed feature to activate.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- 5.1 / 5.2 apostrophe -->
+          <div class="subhead reveal" id="apostrophe-feature">
+            <span class="section-tag">5.1–5.2 · INPUT &amp; OUTPUT</span>
+            <h3>撇号特征 556：输入识别撇号，输出为 “s” 做准备</h3>
+          </div>
+
+          <div class="prose">
+            <div class="translation-pair reveal">
+              <div class="lang lang-zh" lang="zh-CN">
+                <p><strong>输入。</strong>我们首先通过检查什么文本会导致字典方向激活来分析它们。理想的单义字典特征只会在对应单一现实世界特征的文本上激活，而多义字典特征可能会在互不相关的语境中激活。</p>
+                <p>为了更好地说明某些字典特征的单义性，我们画出各激活区间内 token 计数的直方图。这种技术只适用于仅对少量 token 激活的字典特征。我们找到了只对撇号（图 4）、句号、token “ the” 以及换行符激活的字典特征。图 4 中的撇号特征与残差流的默认基形成鲜明对比：在默认基里，最能代表撇号的维度展示在附录 D.1 的图 11 中；这个维度是多义的，因为它在不同激活区间代表不同信息。</p>
+                <p>尽管上一节讨论的字典特征只对撇号激活，但它并不是对所有撇号都激活。附录 D.2 的图 14 和图 15 展示了另外两个会对撇号激活的字典特征，但它们对应不同语境（例如 “[I/We/They]’ll” 以及 “[don/won/wouldn]’t”）。</p>
+              </div>
+              <div class="lang lang-en" lang="en">
+                <p><strong>Input.</strong> We first analyse our dictionary directions by checking what text causes them to activate. An idealised monosemantic dictionary feature will only activate on text corresponding to a single real-world feature, whereas a polysemantic dictionary feature might activate in unrelated contexts.</p>
+                <p>To better illustrate the monosemanticity of certain dictionary features, we plot the histogram of activations across token activations. This technique only works for dictionary features that activate for a small set of tokens. We find dictionary features that only activate on apostrophes (Figure 4); periods; the token “ the”; and newline characters. The apostrophe feature in Figure 4 stands in contrast to the default basis for the residual stream, where the dimension that most represents an apostrophe is displayed in Figure 11 in Appendix D.1; this dimension is polysemantic since it represents different information at different activation ranges.</p>
+                <p>Although the dictionary feature discussed in the previous section activates only for apostrophes, it does not activate on all apostrophes. This can be seen in Figures 14 and 15 in Appendix D.2, showing two other apostrophe-activating dictionary features, but for different contexts (such as “[I/We/They]’ll” and “[don/won/wouldn]’t”).</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- INTERACTIVE 05 · APOSTROPHE LAB -->
+          <div class="lab reveal" id="apostrophe-lab">
+            <div class="lab-head">
+              <div>
+                <span class="lab-kicker">INTERACTIVE 05 · 撇号特征实验台</span>
+                <h3>特征 556：什么点亮它？拿掉它，模型少了什么？</h3>
+              </div>
+              <span class="badge badge-demo">教学示意 · 数值为相对值</span>
+            </div>
+            <div class="lab-body apostrophe-grid">
+              <div class="apo-input">
+                <div class="panel-label">选择当前 token 所在的句子</div>
+                <div class="sample-buttons apo-samples" id="apoSamples" role="group" aria-label="选择例句">
+                  <button type="button" data-sample="its" class="is-active" aria-pressed="true">It’s closed.</button>
+                  <button type="button" data-sample="lets" aria-pressed="false">Let’s go.</button>
+                  <button type="button" data-sample="dont" aria-pressed="false">Don’t stop.</button>
+                  <button type="button" data-sample="obrien" aria-pressed="false">O’Brien</button>
+                  <button type="button" data-sample="plus" aria-pressed="false">5 + 3 = 8</button>
+                </div>
+                <div class="apo-sentence" id="apoSentence" aria-live="polite"></div>
+                <div class="apo-meter">
+                  <div class="apo-meter-head"><span>特征 556 的激活强度</span><b id="apoActVal">8.7 / 10</b></div>
+                  <div class="apo-meter-track"><i id="apoActBar"></i></div>
+                  <p class="apo-context" id="apoContext">it’s 中的缩写撇号（所有格 / 缩写语境）</p>
+                </div>
+                <div class="apo-summary">
+                  <span class="chip-good">输入侧</span>
+                  <p>在高激活区间，特征 556 几乎只对应撇号；较低激活时才混入少量相似标点。它不是“万能标点神经元”。</p>
+                </div>
+              </div>
+
+              <div class="apo-output">
+                <div class="output-head">
+                  <div>
+                    <div class="panel-label">消融特征 556 后，下一 token 的 logit 变化</div>
+                    <p class="output-sub">柱长 = 消融使 logit 下降的幅度（相对值，最大项记为 1.00）</p>
+                  </div>
+                  <span class="direction-chip" id="apoEffectChip">最强受影响：s（−1.00）</span>
+                </div>
+                <div class="apo-bars" id="apoBars" aria-live="polite"></div>
+                <div class="insight-box" id="apoInsight"></div>
+              </div>
+            </div>
+            <div class="lab-foot"><strong>怎么玩：</strong>依次切换前四个含撇号的句子，观察消融后始终是紧随其后的 “s” 受影响最大；再切到 “5 + 3 = 8”，特征几乎不激活，消融也就几乎没有效果。<strong>提醒：</strong>“don’t” 这类语境还可能涉及论文附录图 15 中更专门的撇号特征；本演示只展示特征 556 的平均倾向。</div>
+          </div>
+
+          <div class="translation-pair reveal">
+            <div class="lang lang-zh" lang="zh-CN">
+              <p><strong>输出。</strong>除了看哪些 token 会激活字典特征，我们还通过从残差流中消融该特征，研究它如何影响模型对下一个 token 的输出预测。如果字典特征是可解释的，那么从残差流中减去它的值，应该会对下一个 token 的预测产生符合逻辑的影响。我们在图 4（右）看到，移除撇号特征的效果主要是降低紧随其后的 “s” 的 logit。这与预期一致：一个检测撇号的字典特征，被模型用来预测所有格和缩写（例如 “let’s”）中紧跟在撇号之后的 “s” token。</p>
+            </div>
+            <div class="lang lang-en" lang="en">
+              <p><strong>Output.</strong> In addition to looking at which tokens activate the dictionary feature, we investigate how dictionary features affect the model’s output predictions for the next token by ablating the feature from the residual stream. If our dictionary feature is interpretable, subtracting its value from the residual stream should have a logical effect on the predictions of the next token. We see in Figure 4 (Right) that the effect of removing the apostrophe feature mainly reduces the logit for the following “s”. This matches what one would expect from a dictionary feature that detects apostrophes and is used by the model to predict the “s” token that would appear immediately after the apostrophe in possessives and contractions like “let’s”.</p>
+            </div>
+          </div>
+
+          <!-- Original Figure 4 -->
+          <div class="figure-block reveal">
+            <figure class="paper-figure">
+              <button type="button" class="figure-zoom" data-lightbox="assets/figures/fig4-apostrophe.png" data-kicker="PAPER FIGURE · 图 4" data-title="论文图 4：字典特征 556 的输入激活与输出消融" data-caption="图 4：字典特征 556 的 token 计数直方图。（左）对所有激活该特征的数据点，展示每个激活区间内各 token 的计数；大多数激活是撇号，高激活时尤其如此。较低激活的 token 在概念上与撇号相似，例如其他标点。（右）消融该特征后哪些 token 预测被抑制（消融与未消融模型的 logit 差）；下降最多的是 “s” token。共有约 1.2 万个 logit 受到负面影响，为清晰起见图中只显示超过 0.1 阈值的项。" data-source="Cunningham et al. (2023), Figure 4. 原图版权归原作者所有。">
+                <img src="assets/figures/fig4-apostrophe.png" alt="论文图 4 左右两张直方图：左图输入激活中高激活区几乎全是撇号；右图消融特征后的 logit 差中，'s' 相关项最大。" loading="lazy">
+                <span class="zoom-hint"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="9" cy="9" r="5.2"/><path d="M13 13l4 4M9 6.8v4.4M6.8 9h4.4"/></svg>点击放大</span>
+              </button>
+              <figcaption><span class="fig-label">论文原图 · 图 4</span>字典特征 556 的 token 计数直方图。<strong>左：</strong>输入侧——高激活区间几乎全是撇号，低激活区才出现其他相似标点。<strong>右：</strong>输出侧——消融该特征后，各 token 的预测 logit 差；“s” 受抑制最强。<span class="fig-en">Histogram of token counts for dictionary feature 556: (Left) input token activations; (Right) output logits difference after ablation.</span></figcaption>
+            </figure>
+            <div class="figure-notes">
+              <div class="figure-note"><span class="fn-no">1</span><strong>输入侧：相对单义</strong><p>左图激活最高的几个区间几乎被蓝色（撇号）填满。它不像默认基里的某个维度那样，在不同激活区间“兼职”不同概念。</p></div>
+              <div class="figure-note"><span class="fn-no">2</span><strong>输出侧：逻辑自洽</strong><p>右图显示消融后 “s” 相关的预测下降最多。输入检测撇号、输出为下一个 “s” 做准备，两件事互相印证，而不只是文本共现。</p></div>
+              <div class="figure-note"><span class="fn-no">3</span><strong>单义 ≠ 包办全部</strong><p>这个特征只覆盖一部分撇号语境；另有特征专门负责 “I’ll” 类（图 14）和 “don’t” 类（图 15）语境。分工细，也是单义性的一种体现。</p></div>
+            </div>
+          </div>
+
+          <!-- 5.3 circuit -->
+          <div class="subhead reveal" id="circuit-feature">
+            <span class="section-tag">5.3 · INTERMEDIATE FEATURES</span>
+            <h3>右括号回路：一个输出特征，如何追溯到前几层的“证据汇聚”</h3>
+          </div>
+
+          <div class="prose">
+            <div class="translation-pair reveal">
+              <div class="lang lang-zh" lang="zh-CN">
+                <p>我们还可以把字典特征放在与上游、下游字典特征的关系中来理解：给定一个字典特征，前层中哪些字典特征导致了它激活？它又会导致后层哪些字典特征激活？</p>
+                <p>为了自动检测相关字典特征，我们选一个目标字典特征，例如第 5 层中“针对括号内 token、预测右括号”的特征（图 5）。对这个目标特征，我们先在整个数据集上找到它的最大激活 <span class="inline-math">M</span>，然后采样 20 个使目标特征激活落在 <span class="inline-math">[M/2, M]</span> 区间内的语境。对前一层的每个字典特征，我们在消融该特征的同时重新运行模型，并按“消融它使目标特征下降了多少”对前一层特征排序。如果有需要，我们可以对前一层中影响很大的特征递归地应用这项技术。这个过程的结果形成一棵因果树，例如图 5。</p>
+                <p>作为最后一层，第 5 层的作用是输出与解嵌入矩阵（unembedding matrix）中的 token 直接对应的方向。事实上，当我们对特征 5_2027 做解嵌入时，排名最高的 token 全都是右括号的各种变体。直观地说，前面的层会检测所有出现在右括号之前的情形，例如日期、缩写词和短语。</p>
+              </div>
+              <div class="lang lang-en" lang="en">
+                <p>We can also understand dictionary features in relation to the upstream and downstream dictionary features: given a dictionary feature, which dictionary features in previous layers cause it to activate, and which dictionary features in later layers does it cause to activate?</p>
+                <p>To automatically detect the relevant dictionary features, we choose a target dictionary feature such as layer 5’s feature for tokens in parentheses which predicts a closing parentheses (Figure 5). For this target feature, we find its maximum activation M across our dataset, then sample 20 contexts that cause the target feature to activate in the range [M/2, M]. For each dictionary feature in the previous layer, we rerun the model while ablating this feature and sort the previous-layer features by how much their ablation decreased the target feature. If desired, we can then recursively apply this technique to the dictionary features in the previous layer with a large impact. The results of this process form a causal tree, such as Figure 5.</p>
+                <p>Being the last layer, layer 5’s role is to output directions that directly correspond to tokens in the un-embedding matrix. In fact, when we unembed feature 5_2027, the top-tokens are all closing parentheses variations. Intuitively, previous layers will detect all situations that precede closing parentheses, such as dates, acronyms, and phrases.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- INTERACTIVE 06 · CIRCUIT LAB -->
+          <div class="lab reveal" id="circuit-lab">
+            <div class="lab-head">
+              <div>
+                <span class="lab-kicker">INTERACTIVE 06 · 右括号因果回路</span>
+                <h3>点开节点：每个“预测右括号”的特征，靠哪些上游证据点亮？</h3>
+              </div>
+              <span class="badge badge-demo">据图 5 简化重绘 · 非完整回路</span>
+            </div>
+            <div class="lab-body circuit-lab-body">
+              <div class="circuit-toolbar">
+                <p class="circuit-hint"><span class="pulse-dot"></span>点击任意节点查看它的上游来源与下游影响；线越粗，表示论文中消融测得的因果影响越强（示意）。</p>
+                <button type="button" class="btn-mini" id="circuitReset">显示全图</button>
+              </div>
+              <div class="circuit-wrap">
+                <svg id="circuitSvg" viewBox="0 0 920 400" role="img" aria-label="右括号因果回路简化图：从日期、括号、缩写词等输入特征，经中间层汇聚到层 5 的右括号预测特征，最后输出右括号 token。"></svg>
+              </div>
+              <p class="circuit-scroll-hint" aria-hidden="true">← 左右滑动查看完整回路 →</p>
+              <div class="circuit-detail" id="circuitDetail" aria-live="polite"></div>
+            </div>
+            <div class="lab-foot"><strong>怎么读这张图：</strong>节点编号形如 <code>层_特征号</code>，例如 <code>2_2802</code> 表示第 2 层第 2802 号字典特征。这里只保留了原图 5 中有代表性的一部分节点与边，方便交互；完整回路（含更多分支与精确边权）请点击下方论文原图放大查看。<strong>*编号提示：</strong>正文写“解嵌入特征 5_2027”，图 5 底部节点标作 5_2809，二者不一致；本图沿用图 5 的标号，详见 06 节“细读发现”。</div>
+          </div>
+
+          <!-- Original Figure 5 -->
+          <div class="figure-block reveal">
+            <figure class="paper-figure">
+              <button type="button" class="figure-zoom" data-lightbox="assets/figures/fig5-circuit.png" data-kicker="PAPER FIGURE · 图 5" data-title="论文图 5：右括号字典特征的回路" data-caption="图 5：右括号字典特征的回路，每个特征都标注了人工解释。边的粗细表示相邻残差流层字典特征之间的因果影响强度（由消融测得）。跨层的许多字典特征对应相似的现实世界特征，并且在激活空间中常常指向相近方向（由余弦相似度衡量）。" data-source="Cunningham et al. (2023), Figure 5. 原图版权归原作者所有。">
+                <img src="assets/figures/fig5-circuit.png" alt="论文图 5：从层 0 到层 5 的右括号特征因果回路，青色节点代表特征，箭头粗细代表消融测得的因果影响强度。" loading="lazy">
+                <span class="zoom-hint"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="9" cy="9" r="5.2"/><path d="M13 13l4 4M9 6.8v4.4M6.8 9h4.4"/></svg>点击放大</span>
+              </button>
+              <figcaption><span class="fig-label">论文原图 · 图 5</span>右括号字典特征的因果回路，每个节点附有人工解释。边的粗细表示相邻残差流层特征之间的因果影响强度（由消融测得）；跨层的许多特征对应相似概念，并在激活空间中指向相近方向。<span class="fig-en">Circuit for the closing parenthesis dictionary feature, with human interpretations of each feature shown.</span></figcaption>
+            </figure>
+            <div class="figure-notes">
+              <div class="figure-note"><span class="fn-no">1</span><strong>方法：用消融递归“反向追踪”</strong><p>在目标特征的高激活语境（[M/2, M] 共 20 个）中，逐个消融前一层特征，看目标特征掉多少；对影响大的前层特征继续向前递归，得到因果树。</p></div>
+              <div class="figure-note"><span class="fn-no">2</span><strong>结构：证据先分流，再汇聚</strong><p>上层的“左括号后首 token”“数学 / 代码中的左括号”“缩写词”等线索，先汇入“括号内文本 / 缩写词”特征，再一路汇聚到“括号后文本 → 预测右括号”。</p></div>
+              <div class="figure-note"><span class="fn-no">3</span><strong>发现：同一种概念，跨层重复出现</strong><p>不同层有许多节点都在描述“括号内文本 → 预测右括号”，并且激活方向余弦相似度高。最后一层把这个方向映射到解嵌入空间里的右括号 token。</p></div>
+            </div>
+          </div>
+
+          <!-- Qualitative gallery -->
+          <div class="subhead reveal" id="more-features">
+            <span class="section-tag">APPENDIX D.2 · 更多定性案例</span>
+            <h3>不止撇号：代码里的 “if”、词内的 “Dis” 与分工的撇号特征</h3>
+          </div>
+          <div class="qual-grid">
+            <figure class="qual-card reveal">
+              <button type="button" class="figure-zoom" data-lightbox="assets/figures/fig12-if.png" data-kicker="APPENDIX D.2 · 图 12" data-title="论文图 12：编程语境中的 “if” 特征" data-caption="图 12：编程语境中的 “if” 特征。左图：输入 token 激活，最高激活集中在 if / If / Ifdef / define 等；右图：消融后的输出 logit 差，主要影响左括号、&&、you、then 等与条件语句相关的后续 token。" data-source="Cunningham et al. (2023), Figure 12. 原图版权归原作者所有。">
+                <img src="assets/figures/fig12-if.png" alt="论文图 12：编程语境中的 if 特征，输入侧对 if、If、Ifdef 等激活，输出侧影响左括号等 token。" loading="lazy">
+                <span class="zoom-hint">点击放大</span>
+              </button>
+              <figcaption><span class="fig-label">图 12 · 更多定性案例</span><strong>编程语境中的 “if” 特征</strong><p>输入侧对 <code>if</code> / <code>If</code> / <code>Ifdef</code> 等强激活；消融后，<code>(</code>、<code>&amp;&amp;</code>、<code>then</code> 等条件语句常见后续 token 的 logit 受影响。</p></figcaption>
+            </figure>
+            <figure class="qual-card reveal">
+              <button type="button" class="figure-zoom" data-lightbox="assets/figures/fig13-dis.png" data-kicker="APPENDIX D.2 · 图 13" data-title="论文图 13：“Dis” token 级特征" data-caption="图 13：“Dis” token 级特征，展示诸如 disCLAIM、disclosed、disordered 等 bigram。左图：对 Re、Dis、un、is 等前缀 / 片段激活；右图：消融后影响 p、CLAIM、closed、ordered、plays 等后续 token。" data-source="Cunningham et al. (2023), Figure 13. 原图版权归原作者所有。">
+                <img src="assets/figures/fig13-dis.png" alt="论文图 13：Dis token 级特征，输入侧对 Re、Dis、un 等激活，输出侧影响 p、CLAIM、closed、ordered 等 token。" loading="lazy">
+                <span class="zoom-hint">点击放大</span>
+              </button>
+              <figcaption><span class="fig-label">图 13 · 更多定性案例</span><strong>“Dis” token 级特征：跨 bigram 的构词线索</strong><p>对 <code>Re</code> / <code>Dis</code> / <code>un</code> 等片段激活；消融后主要影响 <code>p</code>（dis + p → disp…）、<code>CLAIM</code>、<code>closed</code>、<code>ordered</code> 等后续片段。</p></figcaption>
+            </figure>
+            <figure class="qual-card reveal">
+              <button type="button" class="figure-zoom" data-lightbox="assets/figures/fig14-apostrophe-ill.png" data-kicker="APPENDIX D.2 · 图 14" data-title="论文图 14：“I’ll” 类语境中的撇号特征" data-caption="图 14：“I’ll” 类语境中的撇号特征。输入侧对撇号、I、ll、you 等激活；消融后的输出 logit 差中，ve、re、m、s、ll 等能接在 I / we / they 后的缩写后缀受影响。" data-source="Cunningham et al. (2023), Figure 14. 原图版权归原作者所有。">
+                <img src="assets/figures/fig14-apostrophe-ill.png" alt="论文图 14：I'll 类语境中的撇号特征，输出侧影响 ve、re、m、s、ll 等缩写后缀。" loading="lazy">
+                <span class="zoom-hint">点击放大</span>
+              </button>
+              <figcaption><span class="fig-label">图 14 · 更多定性案例</span><strong>撇号特征 B：“I’ll” 类语境</strong><p>与 556 不同，这个撇号特征主要服务 <code>I / we / they + ’ll</code> 一类语境；消融后受影响的是 <code>ve</code>、<code>re</code>、<code>m</code>、<code>ll</code> 等后缀。</p></figcaption>
+            </figure>
+            <figure class="qual-card reveal">
+              <button type="button" class="figure-zoom" data-lightbox="assets/figures/fig15-apostrophe-dont.png" data-kicker="APPENDIX D.2 · 图 15" data-title="论文图 15：“don’t” 类语境中的撇号特征" data-caption="图 15：“don’t” 类语境中的撇号特征。输入侧主要对撇号激活；消融后的输出 logit 差中，t 受抑制最强，其次是 s 等。" data-source="Cunningham et al. (2023), Figure 15. 原图版权归原作者所有。">
+                <img src="assets/figures/fig15-apostrophe-dont.png" alt="论文图 15：don't 类语境中的撇号特征，输出侧影响 t、s 等 token。" loading="lazy">
+                <span class="zoom-hint">点击放大</span>
+              </button>
+              <figcaption><span class="fig-label">图 15 · 更多定性案例</span><strong>撇号特征 C：“don’t” 类语境</strong><p>同样对撇号激活，但消融后受影响最大的是 <code>t</code>（如 <code>don’t</code>、<code>won’t</code>），而不是 556 对应的 <code>s</code>。同一个标点，被拆成了按语境分工的多个特征。</p></figcaption>
+            </figure>
+          </div>
+
+          <div class="note note-crit reveal">
+            <div class="note-title"><span class="stamp stamp-crit">细读</span><span>案例研究是“存在性证明”，不是“普遍性证明”</span></div>
+            <div class="note-body">
+              <ul class="note-list">
+                <li><strong>挑出来的案例确实漂亮，但数量有限。</strong>撇号 556、右括号回路等展示了 SAE 特征可以非常单义、可追踪；表 1 和附录则提醒我们并非所有特征都如此。读论文时要把“存在很好的例子”和“大多数特征都这么好”分开。</li>
+                <li><strong>消融方法有细节。</strong>作者用的是 less-than-rank-one 消融：沿特征方向降低激活，只降到该特征刚好不再激活为止，而不是把整个方向彻底删掉。这更贴近“关掉这个特征”，但也会受特征间非正交性的影响。</li>
+                <li><strong>回路是因果树，不是完整计算图。</strong>图 5 只追踪了被选中的目标特征及影响较大的前层特征；边权来自有限语境上的消融，不等于模型在该任务上的全部内部计算。</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="takeaway reveal">
+            <span class="takeaway-mark">本节要点</span>
+            <p>案例研究给出了一个完整的“特征画像”模板：<strong>输入上对什么激活 → 输出上为哪个后续 token 做准备 → 前后层由谁驱动、又驱动谁。</strong>撇号 556 在输入输出两端自洽，右括号特征则展示了跨层回路可以被自动追踪。</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================
+           06 · DISCUSSION
+      ============================================================ -->
+      <section id="discussion" class="section" data-nav="discussion" data-label="06 · 讨论与局限">
+        <div class="container">
+          <header class="section-head reveal">
+            <div class="sec-meta"><span class="sec-num">06</span><span class="sec-kicker">DISCUSSION · 讨论与边界</span></div>
+            <h2>贡献很重要，<br><span class="accent">但这台“显微镜”还不完美</span></h2>
+            <p class="sec-dek">论文的结论既雄心勃勃又相当克制：稀疏自编码器提供了一条可扩展的无监督路径，但重构并不完美，MLP 还没跑通，自动解释也有自己的盲区。下面先看作者自己的总结与限制，再补上讲解者的批判性追问。</p>
+          </header>
+
+          <div class="prose">
+            <div class="translation-pair reveal">
+              <div class="lang lang-zh" lang="zh-CN">
+                <p><strong>结论。</strong>稀疏自编码器是一种可扩展、无监督的方法，用来把语言模型网络特征从叠加中解开。我们的方法只需要无标签的模型激活，并且比训练原始模型少用几个数量级的计算。我们已经证明：学到的字典特征在自动解释下更可解释，让我们能更精细地定位对特定行为负责的特征，并且比可比方法更单义。这一方法可以促进模型回路绘制、定向模型编辑，以及对模型表征更好的理解。</p>
+                <p>可解释性领域中一个雄心勃勃的梦想是<strong>枚举式安全</strong>（enumerative safety; Elhage et al., 2022b）：用模型特征的完整列表，给出关于模型计算的人类可理解解释，从而保证模型不会执行欺骗等危险行为。我们希望本文提出的技术也为实现这一雄心迈出一步。</p>
+              </div>
+              <div class="lang lang-en" lang="en">
+                <p><strong>Conclusion.</strong> Sparse autoencoders are a scalable, unsupervised approach to disentangling language model network features from superposition. Our approach requires only unlabelled model activations and uses orders of magnitude less compute than the training of the original models. We have demonstrated that the dictionary features we learn are more interpretable by autointerpretation, letting us pinpoint the features responsible for a given behaviour more finely, and are more monosemantic than comparable methods. This approach could facilitate the mapping of model circuits, targeted model editing, and a better understanding of model representations.</p>
+                <p>An ambitious dream in the field of interpretability is enumerative safety (Elhage et al., 2022b): producing a human-understandable explanation of a model’s computations in terms of a complete list of the model’s features and thereby providing a guarantee that the model will not perform dangerous behaviours such as deception. We hope that the techniques we presented in this paper also provide a step towards achieving this ambition.</p>
+              </div>
+            </div>
+
+            <div class="translation-pair reveal">
+              <div class="lang lang-zh" lang="zh-CN">
+                <p><strong>局限一：重构损失不为零。</strong>虽然我们已经给出了字典特征可解释且具有因果重要性的证据，但我们并没有达到 0 重构损失（式 4），这说明字典未能捕捉某一层激活中的全部信息。我们还通过测量“用重构替换某一层后模型预测的困惑度”确认了这一点。例如，把 Pythia-70M 第 2 层残差流的激活替换为我们的重构后，Pile 上的困惑度从 25 上升到 40。为了减少这种信息损失，我们希望探索其他稀疏自编码器架构，并尝试直接最小化“用重构向量替换激活时模型输出的变化”，而不是最小化重构损失。未来的工作还可以把模型权重、或相邻层中已发现的字典特征信息纳入训练，以改进字典发现。</p>
+                <p><strong>局限二：目前最适合残差流。</strong>我们当前的稀疏自编码器训练方法最适合残差流。有证据表明它们也可能适用于 MLP（见附录 C），但本文训练字典所用的流程无法在 MLP 的中间层稳健地学到超完备基。我们很期待未来研究：可以做哪些改变，来更好地理解注意力头和 MLP 层各自执行的计算——它们各自带来不同的挑战。</p>
+              </div>
+              <div class="lang lang-en" lang="en">
+                <p><strong>Limitation 1: reconstruction loss is not zero.</strong> While we have presented evidence that our dictionary features are interpretable and causally important, we do not achieve 0 reconstruction loss (Equation 4), indicating that our dictionaries fail to capture all the information in a layer’s activations. We have also confirmed this by measuring the perplexity of the model’s predictions when a layer is substituted with its reconstruction. For instance, replacing the residual stream activations in layer 2 of Pythia-70M with our reconstruction of those activations increases the perplexity on the Pile (Gao et al., 2020) from 25 to 40. To reduce this loss of information, we would like to explore other sparse autoencoder architectures and to try minimizing the change in model outputs when replacing the activations with our reconstructed vectors, rather than the reconstruction loss. Future efforts could also try to improve feature dictionary discovery by incorporating information about the weights of the model or dictionary features found in adjacent layers into the training process.</p>
+                <p><strong>Limitation 2: best suited to the residual stream.</strong> Our current methods for training sparse autoencoders are best suited to the residual stream. There is evidence that they may be applicable to the MLPs (see Appendix C), but the training pipeline used to train the dictionaries in this paper is not able to robustly learn overcomplete bases in the intermediate layers of the MLP. We’re excited by future work investigating what changes can be made to better understand the computations performed by the attention heads and MLP layers, each of which poses different challenges.</p>
+              </div>
+            </div>
+
+            <div class="translation-pair reveal">
+              <div class="lang lang-zh" lang="zh-CN">
+                <p><strong>局限三：泛化仍需验证。</strong>在第 4 节中，我们表明对于 IOI 任务，行为依赖于相对少量的特征。因为字典是以任务无关的方式训练的，我们预期这一结果可以泛化到类似的任务和行为，但还需要更多工作来确认这一猜想。如果这一性质能够泛化，我们将拥有一组特征，使得每种行为只需少数几个特征就能被理解。我们还想追踪不同层特征之间的因果依赖，总体目标是提供一种“因果依赖是稀疏的”视角来观察语言模型。这有望成为实现最终目标的一步：端到端地理解模型如何计算其输出。</p>
+              </div>
+              <div class="lang lang-en" lang="en">
+                <p><strong>Limitation 3: generalisation remains to be confirmed.</strong> In Section 4, we show that for the IOI task, behaviour is dependent on a relatively small number of features. Because our dictionary is trained in a task-agnostic way, we expect this result to generalize to similar tasks and behaviours, but more work is needed to confirm this suspicion. If this property generalizes, we would have a set of features which allow for understanding many model behaviours using just a few features per behaviour. We would also like to trace the causal dependencies between features in different layers, with the overarching goal of providing a lens for viewing language models under which causal dependencies are sparse. This would hopefully be a step towards the eventual goal of building an end-to-end understanding of how a model computes its outputs.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Boundary cards -->
+          <div class="boundary-grid">
+            <article class="boundary-card reveal">
+              <div class="boundary-top"><span class="boundary-idx">边界 01</span><span class="boundary-metric">PPL 25 → 40</span></div>
+              <h4>重构不是“无损压缩”</h4>
+              <p>把 Pythia-70M 第 2 层残差流激活换成 SAE 重构后，Pile 困惑度从 25 升到 40。字典漏掉了层内的一部分信息——这也是强稀疏 SAE 在 IOI 修补里出现 KL 地板的原因。</p>
+            </article>
+            <article class="boundary-card reveal">
+              <div class="boundary-top"><span class="boundary-idx">边界 02</span><span class="boundary-metric">MLP · 死特征</span></div>
+              <h4>残差流之外，还没那么稳</h4>
+              <p>MLP 子层上结果好坏参半：会出现大量从不激活的“死特征”；在 2× 字典里，有时不到一半特征活跃到足以做自动解释。早期层例外；改用不绑定权重能保留更多特征。</p>
+            </article>
+            <article class="boundary-card reveal">
+              <div class="boundary-top"><span class="boundary-idx">边界 03</span><span class="boundary-metric">代理指标</span></div>
+              <h4>“可解释性得分”是代理，不是真相</h4>
+              <p>分数由外部 LLM 的解释与模拟能力定义；后层特征更复杂，也常需通过输出影响才能解释。图 2 在后层优势缩小，既可能是 SAE 变弱，也可能是评测方法失灵。</p>
+            </article>
+            <article class="boundary-card reveal">
+              <div class="boundary-top"><span class="boundary-idx">边界 04</span><span class="boundary-metric">IOI · 第 11 层</span></div>
+              <h4>一个任务、一层主结果，还不是普遍定律</h4>
+              <p>因果定位主结果只在 Pythia-410M 第 11 层的 IOI 任务上展示（其他层见附录 F）；模型规模限于 Pythia-70M / 410M。任务无关字典是否对许多行为都“少特征可解释”，仍需验证。</p>
+            </article>
+          </div>
+
+          <!-- Related work summary -->
+          <div class="related-card reveal">
+            <div class="related-head">
+              <span class="section-tag">RELATED WORK · 相关工作速览（讲解者归纳）</span>
+              <h3>这篇论文站在哪些肩膀上，又和谁不同？</h3>
+            </div>
+            <div class="related-cols">
+              <div class="related-col">
+                <h4>思想来源</h4>
+                <ul>
+                  <li><strong>稀疏字典学习：</strong>Olshausen &amp; Field (1997) 等从视觉皮层得到启发，用稀疏编码解释神经元感受野；Lee 等 (2006) 给出高效稀疏编码算法。</li>
+                  <li><strong>语言模型上的先行者：</strong>Yun 等 (2021) 把字典学习用于 Transformer 表征；Sharkey 等 (2023) 的报告直接启发了本文的 SAE 思路。</li>
+                  <li><strong>叠加假说：</strong>Elhage 等 (2022b) 的 Toy Models of Superposition 解释了为什么特征数多于维度时会产生非正交方向。</li>
+                </ul>
+              </div>
+              <div class="related-col">
+                <h4>和“训练时加稀疏”的路线有何不同？</h4>
+                <ul>
+                  <li>此前工作会改注意力机制、给神经元激活加 ℓ₁、剪枝，或用 softmax linear unit 作为 MLP 非线性，从训练阶段就鼓励稀疏。</li>
+                  <li>问题在于：给前沿基础模型加这些约束很难，而且稀疏性提升不总能兑现为可解释性提升（Meister et al., 2021）。</li>
+                  <li><strong>本文选择事后分析：</strong>原模型完全冻结，只在缓存的激活上训练一个小 SAE。这使它成为可插拔的“显微镜”，而不是新的预训练配方。</li>
+                </ul>
+              </div>
+              <div class="related-col related-col-accent">
+                <h4>本文的新意在哪？</h4>
+                <ul>
+                  <li>把稀疏自编码器系统地用于语言模型<strong>残差流</strong>，并给出可扩展的自动解释评测。</li>
+                  <li>不止看分数，还用 <strong>IOI 激活修补</strong>检验因果定位，用单特征案例展示输入—输出—回路的一致性。</li>
+                  <li>开源了实验代码（<span class="inline-math">sparse_coding</span>），并坦率报告失败尝试（如基于权重的跨层连接方法无效）。</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <!-- Critical reading (dark) -->
+          <div class="crit-panel reveal">
+            <div class="crit-panel-head">
+              <span class="stamp stamp-light">细读发现</span>
+              <h3>我还会追问的 5 件事</h3>
+              <p>下面不是论文原文，而是讲解者基于全文（含附录与图表）整理的批判性阅读提示，帮助你在讨论、组会或审稿视角下继续追问。</p>
+            </div>
+            <div class="crit-grid">
+              <article class="crit-item">
+                <span class="crit-no">01</span>
+                <h4>两项核心证据之间，还没有完全闭环</h4>
+                <p>自动可解释性评分（第 3 节）与 IOI 激活修补（第 4 节）是两套独立评测。论文没有系统检验：“自动解释得分高的特征”是否就是“修补时因果重要的特征”？理想情况下，两种“好特征”的标准应该收敛。</p>
+              </article>
+              <article class="crit-item">
+                <span class="crit-no">02</span>
+                <h4>“特征”是操作定义，不是已被证明的本体</h4>
+                <p>字典特征是一组有用的分解方向。第 2 节的目标是存在 <span class="inline-math">f<sub>k</sub> ≈ g<sub>j</sub></span>，附录 B 的稀疏—重构权衡曲线又没有明显拐点（knee），作者自己说这暗示“不一定存在唯一正确的稀疏基”。因此“找到了模型真正的特征”应弱化为“找到了一组可解释、可干预的候选特征”。</p>
+              </article>
+              <article class="crit-item">
+                <span class="crit-no">03</span>
+                <h4>规模与层覆盖有限</h4>
+                <p>主要实验是 Pythia-70M（6 层，可解释性主图 Layer 0–5）和 Pythia-410M（24 层，IOI 主结果在第 11 层）。2023 年之后的 SAE 研究已经扩展到更大模型与更多层；本文的结论能否直接外推到前沿模型，需要新的证据。</p>
+              </article>
+              <article class="crit-item">
+                <span class="crit-no">04</span>
+                <h4>两处原文内部数字不一致</h4>
+                <p>① 附录 C.4 正文说偏度、峰度与可解释性得分的相关系数为 <strong>0.19 / 0.24</strong>，而表 2 列出的是 <strong>0.20 / 0.15</strong>（均值 −0.09，方差 0.02）。② 5.3 节正文说解嵌入特征 <strong>5_2027</strong>，图 5 底部节点却标为 <strong>5_2809</strong>。引用时建议注明，或改用文字描述“层 5 的右括号预测特征”。</p>
+              </article>
+              <article class="crit-item">
+                <span class="crit-no">05</span>
+                <h4>评测本身会随外部模型演进而漂移</h4>
+                <p>解释生成用 GPT-4，模拟用 GPT-3.5；换一个评判模型、提示词或采样策略，分数都可能变化。top-random 与随机-only 的明显差距也说明：不同论文里的“可解释性分数”不宜直接横向比较，必须同时看协议与基线。</p>
+              </article>
+            </div>
+          </div>
+
+          <!-- Future directions -->
+          <div class="future-strip reveal">
+            <div class="future-head"><span class="section-tag">WHAT'S NEXT · 作者展望</span><h3>下一步可以往哪里走？</h3></div>
+            <div class="future-items">
+              <div class="future-item"><span>01</span><strong>更好的 SAE 架构与目标</strong><p>不只最小化激活重构误差，还尝试最小化“替换激活后模型输出的变化”。</p></div>
+              <div class="future-item"><span>02</span><strong>把权重与相邻层纳入训练</strong><p>用模型权重、相邻层的字典特征作为归纳偏置，帮助字典发现。</p></div>
+              <div class="future-item"><span>03</span><strong>跨层因果依赖图</strong><p>从单个特征的因果树，走向多特征、跨层的“稀疏因果”视角。</p></div>
+              <div class="future-item"><span>04</span><strong>迈向枚举式安全</strong><p>用完整特征列表解释模型计算，为不出现欺骗等危险行为提供更强的保证。</p></div>
+            </div>
+          </div>
+
+          <blockquote class="closing-quote reveal">
+            <p>“我们的方法可能成为未来机制可解释性工作的基础，我们希望这将促进模型更大的透明性和可引导性。”</p>
+            <footer>—— 论文摘要（中译）</footer>
+          </blockquote>
+
+          <div class="takeaway reveal">
+            <span class="takeaway-mark">本节要点</span>
+            <p>这篇论文最值得带走的不是“SAE 已经解决了可解释性”，而是一个可扩展的研究范式：<strong>用稀疏字典把叠加拆开 → 用自动解释测“好不好懂” → 用因果修补测“有没有用” → 用案例看“到底怎么算”。</strong>每个环节都有明确边界，也正好指明了后续研究的方向。</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================
+           07 · APPENDIX
+      ============================================================ -->
+      <section id="appendix" class="section" data-nav="appendix" data-label="07 · 附录与稳健性">
+        <div class="container">
+          <header class="section-head reveal">
+            <div class="sec-meta"><span class="sec-num">07</span><span class="sec-kicker">APPENDIX · 附录与稳健性</span></div>
+            <h2>审稿人会追问的细节，<br><span class="accent">论文其实做了不少</span></h2>
+            <p class="sec-dek">正文只有 9 页，附录还有 11 页。这里把最影响可信度的附录结果集中起来：训练权衡、字典大小、MLP 上的困难、特征矩与可解释性的关系，以及一个被诚实报告的失败尝试。</p>
+          </header>
+
+          <div class="appendix-grid">
+            <!-- B tradeoff -->
+            <article class="app-card app-card-wide reveal">
+              <div class="app-card-media">
+                <button type="button" class="figure-zoom figure-zoom-tight" data-lightbox="assets/figures/fig6-tradeoff.png" data-kicker="APPENDIX B · 图 6" data-title="论文图 6：MLP 第 0 层的稀疏—重构权衡" data-caption="图 6：MLP 第 0 层中，平均活跃特征数与未解释方差比例之间的权衡。不同颜色 / 形状对应不同字典扩容倍数 R（图例为 tied_resid_l0_r*）。曲线呈现平滑权衡，没有明显拐点。" data-source="Cunningham et al. (2023), Figure 6. 原图版权归原作者所有。">
+                  <img src="assets/figures/fig6-tradeoff.png" alt="论文图 6：平均活跃特征数增加时，未解释方差平滑下降。" loading="lazy">
+                  <span class="zoom-hint">放大</span>
+                </button>
+              </div>
+              <div class="app-card-body">
+                <span class="section-tag">APPENDIX B · 图 6 &amp; 图 7</span>
+                <h3>稀疏 vs 重构：一条平滑的权衡曲线</h3>
+                <p>改变 α 时，作者始终看到“平均活跃特征数”和“未解释方差”之间平滑的取舍。曲线没有明显的“凸起”或“拐点”（knee）。这提示：<strong>可能并不存在唯一正确的稀疏分解方式</strong>，不同 α 只是停在这条权衡曲线的不同位置。</p>
+                <p>图 7 则展示了不同 α 在多个 epoch 上的收敛过程：字典越大，收敛越慢；作者用这些图来选择 α，残差流最终采用 <span class="inline-math">8.6e-4</span>，MLP 采用 <span class="inline-math">3.2e-4</span>。</p>
+                <div class="app-card-actions">
+                  <button type="button" class="text-link link-btn" data-lightbox="assets/figures/fig6-tradeoff.png" data-kicker="APPENDIX B · 图 6" data-title="论文图 6：MLP 第 0 层的稀疏—重构权衡" data-caption="图 6：MLP 第 0 层中，平均活跃特征数与未解释方差比例之间的权衡。" data-source="Cunningham et al. (2023), Figure 6.">放大图 6 <span aria-hidden="true">↗</span></button>
+                  <button type="button" class="text-link link-btn" data-lightbox="assets/figures/fig7-alpha-sweep.png" data-kicker="APPENDIX B · 图 7" data-title="论文图 7：不同 α 与训练轮数的稀疏—未解释方差权衡" data-caption="图 7：稀疏性与重构未解释方差之间的权衡。每条点线是在图例所示训练 epoch 数下对 α 超参数的一次扫描。" data-source="Cunningham et al. (2023), Figure 7.">查看图 7 <span aria-hidden="true">↗</span></button>
+                </div>
+              </div>
+            </article>
+
+            <!-- C.4 moments -->
+            <article class="app-card reveal">
+              <span class="section-tag">APPENDIX C.4 · 表 2</span>
+              <h3>越“重尾”的特征，越可解释？</h3>
+              <p>Qu 等人（2019）曾把稀疏超完备字典的学习重新表述为寻找最大化 ℓ₄ 范数的方向。作者据此检查了特征激活的矩与 top-and-random 得分的相关性：</p>
+              <table class="mini-moment-table">
+                <thead><tr><th>矩（Moment）</th><th>与可解释性得分的相关性</th></tr></thead>
+                <tbody>
+                  <tr><td>均值 Mean</td><td><span class="corr-bar corr-neg" style="--w:30%"></span><b>−0.09</b></td></tr>
+                  <tr><td>方差 Variance</td><td><span class="corr-bar corr-zero" style="--w:14%"></span><b>0.02</b></td></tr>
+                  <tr><td>偏度 Skew</td><td><span class="corr-bar" style="--w:68%"></span><b>0.20</b></td></tr>
+                  <tr><td>峰度 Kurtosis</td><td><span class="corr-bar" style="--w:52%"></span><b>0.15</b></td></tr>
+                </tbody>
+              </table>
+              <p class="app-card-note">数据来自所有层的残差流结果，R ∈ {0.5, 1, 2, 4, 8}。<strong>细读提示：</strong>附录 C.4 正文写偏度、峰度相关为 0.19 和 0.24，与表 2 的 0.20 / 0.15 不一致；无论哪组，都只是弱正相关，不能当作因果证据。</p>
+              <p>直观解释：其他活跃特征造成的干扰近似正态分布（中心极限定理），因此真正稀疏的特征会表现为<strong>重尾</strong>；这也解释了为什么最大化非高斯性的 ICA 是所有基线里表现最好的。</p>
+            </article>
+
+            <!-- C.3 MLP -->
+            <article class="app-card reveal">
+              <span class="section-tag">APPENDIX C.3 &amp; E · MLP 子层</span>
+              <h3>为什么 MLP 上的 SAE 更难训？</h3>
+              <p>把同样方法用于 MLP 子层，结果是“喜忧参半”：确实能找到比神经元更可解释的特征，但也会学到大量<strong>死特征</strong>（在整个语料上从不激活）。在 2× 过完备的字典里，有时不到一半特征足够活跃以参与自动解释；早期层是例外，大部分特征仍活跃。</p>
+              <p>作者认为，原因之一是 MLP 的非线性让输入空间的很大一部分<strong>永远不会被用到</strong>，特征容易卡在几乎不激活的位置。改用不同的编码 / 解码矩阵（不绑定权重）能保留更多特征：</p>
+              <div class="equation-chips"><span>c = ReLU(M<sub>e</sub>x + b)</span><span>x̂ = M<sub>d</sub><sup>T</sup>c</span></div>
+              <p>作者也确认：<strong>残差流字典通常要到至少 4× 过完备</strong>才开始有特征完全掉线（在合适超参数下），这也是附录 E 图 16 给出的 α 选择依据。</p>
+              <div class="app-card-actions">
+                <button type="button" class="text-link link-btn" data-lightbox="assets/figures/fig16-active-features.png" data-kicker="APPENDIX E · 图 16" data-title="论文图 16：活跃特征数量随 α 与 R 的变化" data-caption="图 16：活跃特征（在 1000 万个数据点中激活超过 10 次）的数量随稀疏超参数 α 和字典大小比例 R 的变化。残差流字典在合适超参数下通常到至少 4× 过完备才开始有特征完全掉线；MLP 即使 α = 0 也有大量死特征。" data-source="Cunningham et al. (2023), Figure 16.">查看图 16 <span aria-hidden="true">↗</span></button>
+              </div>
+            </article>
+
+            <!-- D.1 residual basis -->
+            <article class="app-card app-card-wide reveal">
+              <div class="app-card-media app-card-media-tall">
+                <button type="button" class="figure-zoom figure-zoom-tight" data-lightbox="assets/figures/fig11-residual-basis.png" data-kicker="APPENDIX D.1 · 图 11" data-title="论文图 11：残差流默认基中一个维度的 token 激活直方图" data-caption="图 11：神经元基（残差流默认基）中的 token 计数直方图。虽然高激活区间有相当大比例的撇号，但这只能解释中低激活区间中很小一部分方差。" data-source="Cunningham et al. (2023), Figure 11. 原图版权归原作者所有。">
+                  <img src="assets/figures/fig11-residual-basis.png" alt="论文图 11：残差流默认基一个维度的激活直方图，高激活以撇号为主，但中低激活区间混入多种其他 token。" loading="lazy">
+                  <span class="zoom-hint">放大</span>
+                </button>
+              </div>
+              <div class="app-card-body">
+                <span class="section-tag">APPENDIX D.1 · 图 11</span>
+                <h3>对照组：残差流的默认维度，同一激活区间“兼职”</h3>
+                <p>论文找到的最能代表撇号的残差流默认维度（第 10 高，被 SAE 撇号特征读取），在高激活区间确实常对应撇号；但在<strong>中低激活区间</strong>，它同时对应许多不同 token，无法用“撇号”解释。</p>
+                <p>这正是多义性的直观样子：同一个维度，激活强度不同，含义就变了。对比图 4 的 SAE 特征 556——高激活几乎被撇号占满，低激活才混入相似标点。作者也指出：残差流默认基方向并不比随机方向更可解释（附录 C.2）。</p>
+              </div>
+            </article>
+
+            <!-- D.4 failed attempt -->
+            <article class="app-card reveal">
+              <span class="section-tag">APPENDIX D.4 · 失败的尝试</span>
+              <h3>为什么不用权重直接连跨层特征？</h3>
+              <p>作者尝试过一种“权重法”：把第 4 层字典里的特征向量乘上 MLP 权重，再与第 5 层的字典特征算余弦相似度，看能否直接建立跨层对应。</p>
+              <p>结果是：<strong>没有找到有意义的连接</strong>。作者猜测，这是因为这样算出的向量跑到了字典训练分布的<strong>分布外（out of distribution）</strong>；而对注意力子层，还需要追踪特征处在哪个位置维度上，更不知道如何下手。因此本文的跨层回路（图 5）改用<strong>消融</strong>来测因果影响，而不是用权重做代数连接。</p>
+              <div class="app-card-quote">“There were no meaningful connections.”</div>
+            </article>
+
+            <!-- F other layers & G -->
+            <article class="app-card reveal">
+              <span class="section-tag">APPENDIX F &amp; G · 更多对照</span>
+              <h3>换层、换 K：结论还站得住吗？</h3>
+              <p><strong>附录 F（图 17）：</strong>作者把 IOI 激活修补流程用于 Pythia-410M 的第 3、7、11、15、19、23 层残差流。主结果在第 11 层，其他层的曲线用来检查结论不是单层偶然；一般趋势仍是稀疏字典在“修补数—KL”和“编辑幅度—KL”上更有效率，但具体强弱随层变化，不能把第 11 层的数字直接套到所有层。</p>
+              <p><strong>附录 G（图 18）：</strong>为回应“PCA 也能激活很多方向，不公平”的质疑，作者构造了最多激活 K 个方向的 PCA / ICA 基线（K 对齐 SAE 平均活跃特征数）。即便这样，SAE 的提升也只有一小部分能被“激活数量不同”解释。</p>
+              <div class="app-card-actions">
+                <button type="button" class="text-link link-btn" data-lightbox="assets/figures/fig18-topk.png" data-kicker="APPENDIX G · 图 18" data-title="论文图 18：加入 Top-K 基线后的各层可解释性" data-caption="图 18：残差流各层的自动可解释性得分，包含 ICA 与 PCA 的 top-K 基线。" data-source="Cunningham et al. (2023), Figure 18.">查看图 18 <span aria-hidden="true">↗</span></button>
+              </div>
+            </article>
+          </div>
+
+          <!-- Appendix A protocol quick facts -->
+          <div class="protocol-strip reveal">
+            <div class="protocol-head"><span class="section-tag">APPENDIX A · 自动解释协议一页速查</span><h3>五个数字，记住评分怎么来的</h3></div>
+            <div class="protocol-facts">
+              <div class="pf"><big>50,000</big><span>OpenWebText 片段，每个 64 token</span></div>
+              <div class="pf"><big>20 → 5</big><span>高激活片段中取 5 个给 GPT-4 写解释</span></div>
+              <div class="pf"><big>5 + 5</big><span>高激活 + 随机片段交给 GPT-3.5 模拟</span></div>
+              <div class="pf"><big>640</big><span>用于评分的 token 总数（10 × 64）</span></div>
+              <div class="pf"><big>&lt; 20</big><span>非零变化片段不足则跳过该特征</span></div>
+            </div>
+          </div>
+
+          <div class="takeaway reveal">
+            <span class="takeaway-mark">本节要点</span>
+            <p>附录把结论的“承重墙”暴露得很清楚：<strong>稀疏与重构有权衡，字典大小不是关键，MLP 还没解决，可解释性与重尾只是弱相关。</strong>这些限制并不推翻论文，但决定了我们应该怎样谨慎地表述它的贡献。</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================
+           08 · QUIZ & GLOSSARY
+      ============================================================ -->
+      <section id="quiz" class="section" data-nav="quiz" data-label="08 · 自测与术语">
+        <div class="container">
+          <header class="section-head reveal">
+            <div class="sec-meta"><span class="sec-num">08</span><span class="sec-kicker">SELF-CHECK · 自测与术语</span></div>
+            <h2>读懂了吗？<br><span class="accent">用 7 道题和一张术语表收尾</span></h2>
+            <p class="sec-dek">合上笔记，试着直接作答；选完会立刻显示对错与解析。最后可以用可搜索的术语表快速回查任何概念。</p>
+          </header>
+
+          <div class="quiz-layout">
+            <div class="quiz-main reveal">
+              <div class="quiz-summary">
+                <div>
+                  <span class="section-tag">SELF-CHECK · 7 道单选</span>
+                  <h3>3 分钟自测</h3>
+                </div>
+                <div class="quiz-score">
+                  <span>已答 <b id="quizAnswered">0</b> / 7</span>
+                  <span>答对 <b id="quizCorrect">0</b></span>
+                  <button type="button" class="btn-mini" id="quizReset">重新开始</button>
+                </div>
+              </div>
+              <div class="quiz-progress-track"><i id="quizProgressBar"></i></div>
+              <div class="quiz-list" id="quizList">
+                <noscript><p class="noscript-note">自测需要启用 JavaScript 才能作答。</p></noscript>
+              </div>
+              <div class="quiz-final" id="quizFinal" hidden aria-live="polite">
+                <div class="quiz-final-mark" id="quizFinalMark">🎯</div>
+                <div>
+                  <h4 id="quizFinalTitle">完成！</h4>
+                  <p id="quizFinalText"></p>
+                </div>
+              </div>
+            </div>
+
+            <aside class="quiz-aside reveal">
+              <span class="section-tag">HOW TO USE · 使用建议</span>
+              <h3>答错时，顺着“回看”链接再读一遍</h3>
+              <ul class="quiz-tips">
+                <li><span>01</span><p><strong>先理解“为什么”</strong>，再记数字。比如 α 的作用，比记住 0.00086 更重要。</p></li>
+                <li><span>02</span><p><strong>把两张图放在一起看：</strong>图 2 测“好不好懂”，图 3 测“管不管用”，它们是互补证据。</p></li>
+                <li><span>03</span><p><strong>留意限定词：</strong>“在 IOI 任务上”“第 11 层”“平均而言”“在这项协议下”——论文的谨慎都藏在这些词里。</p></li>
+              </ul>
+              <div class="quiz-aside-links">
+                <a href="#method">回看 02 · 方法与公式 <span aria-hidden="true">→</span></a>
+                <a href="#interpretability">回看 03 · 可解释性评测 <span aria-hidden="true">→</span></a>
+                <a href="#ioi">回看 04 · IOI 因果定位 <span aria-hidden="true">→</span></a>
+                <a href="#discussion">回看 06 · 局限与细读 <span aria-hidden="true">→</span></a>
+              </div>
+            </aside>
+          </div>
+
+          <!-- Glossary -->
+          <div class="glossary-section reveal" id="glossary">
+            <div class="glossary-head">
+              <div>
+                <span class="section-tag">GLOSSARY · 术语表</span>
+                <h3>19 个关键词，随时回查</h3>
+              </div>
+              <div class="glossary-search">
+                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="9" r="5.2"/><path d="M13 13l4 4"/></svg>
+                <input type="search" id="glossarySearch" placeholder="搜索术语，如「叠加」「KL」「ACDC」" aria-label="搜索术语" autocomplete="off">
+                <span class="glossary-count" id="glossaryCount">19 个术语</span>
+              </div>
+            </div>
+            <div class="glossary-grid" id="glossaryGrid"></div>
+            <p class="glossary-empty" id="glossaryEmpty" hidden>没有找到匹配的术语，换个关键词试试（中英文均可）。</p>
+          </div>
+
+          <div class="takeaway reveal">
+            <span class="takeaway-mark">全站收尾</span>
+            <p>如果你只能记住一句话：<strong>这篇论文用稀疏自编码器把语言模型激活拆成可解释的特征方向，并用自动评分、因果修补和案例研究三条证据链证明这件事可行——但离“完全理解模型”仍有距离。</strong></p>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-grid">
+        <div class="footer-brand">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 40 40" fill="none">
+              <rect width="40" height="40" rx="11" fill="#f3eee3" fill-opacity=".08"/>
+              <path d="M8 13h8l4.5 7h6M8 20h7M8 27h8l4.5-7" stroke="#f3eee3" stroke-width="1.8" stroke-linecap="round"/>
+              <rect x="27" y="9" width="6" height="6" rx="1.6" fill="#e2633f"/><rect x="27" y="17" width="6" height="6" rx="1.6" fill="#e2633f"/>
+            </svg>
+          </span>
+          <div>
+            <strong>SAE 论文拆解</strong>
+            <p>一个非官方的学习型交互讲解页面。译文与讲解为辅助理解而作，学术内容以原文 PDF 为准；论文原图版权归原作者所有。</p>
+          </div>
+        </div>
+        <div class="footer-links">
+          <a href="assets/paper.pdf" target="_blank" rel="noopener">阅读原文 PDF <span aria-hidden="true">↗</span></a>
+          <a href="https://arxiv.org/abs/2309.08600" target="_blank" rel="noopener">arXiv:2309.08600 <span aria-hidden="true">↗</span></a>
+          <a href="https://github.com/HoagyC/sparse_coding" target="_blank" rel="noopener">实验代码 sparse_coding <span aria-hidden="true">↗</span></a>
+        </div>
+        <p class="footer-note">Cunningham, Ewart, Riggs, Huben &amp; Sharkey (2023). <em>Sparse Autoencoders Find Highly Interpretable Features in Language Models.</em> arXiv:2309.08600v3. 页面中的交互演示均为教学简化，不构成对论文原始实验的复现。</p>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Lightbox -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-labelledby="lightboxTitle" hidden>
+    <div class="lightbox-backdrop" data-lightbox-close></div>
+    <div class="lightbox-dialog" role="document">
+      <button class="lightbox-close" type="button" data-lightbox-close aria-label="关闭大图">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+      <div class="lightbox-media"><img id="lightboxImg" src="" alt=""></div>
+      <div class="lightbox-caption">
+        <span class="section-tag" id="lightboxKicker">PAPER FIGURE</span>
+        <h3 id="lightboxTitle"></h3>
+        <p id="lightboxText"></p>
+        <p class="lightbox-source" id="lightboxSource"></p>
+      </div>
+    </div>
+  </div>
+
+  <script src="assets/js/app.js"></script>
+</body>
+</html>
