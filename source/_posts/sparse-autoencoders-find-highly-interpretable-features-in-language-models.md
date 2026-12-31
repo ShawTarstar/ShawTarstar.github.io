@@ -4,7 +4,8 @@ date: 2026-12-31 12:00:00
 categories:
   - 论文
 tags:
-cover: /images/SAE_2.jpg
+top_img: /images/SAE_2.jpg
+cover: /images/SAE_1.png
 ---
 
 ![SAE](/images/SAE_1.png)

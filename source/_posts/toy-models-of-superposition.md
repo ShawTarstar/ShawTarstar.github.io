@@ -5,6 +5,7 @@ categories:
   - 论文
 tags:
 top_img: /images/toy_models_1.jpg
+cover: /images/toy_models_2.png
 ---
 
 ![sparsity](/images/toy_models_2.png)
